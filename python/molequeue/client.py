@@ -9,11 +9,10 @@ import inspect
 import json
 import time
 import tempfile
-import sys
 
-from utils import underscore_to_camelcase
-from utils import camelcase_to_underscore
-from utils import JsonRpc
+from .utils import underscore_to_camelcase
+from .utils import camelcase_to_underscore
+from .utils import JsonRpc
 import threading
 
 class JobState:
@@ -88,7 +87,8 @@ class EventLoop(Thread):
     self.io_loop.start()
 
   def stop(self):
-    self.io_loop.stop()
+    # IOLoop.stop() is not thread-safe, ask the loop to stop itself
+    self.io_loop.add_callback(self.io_loop.stop)
     self.join()
 
 class MoleQueueException(Exception):
@@ -259,7 +259,7 @@ class Client:
     # add to request map so we know we are waiting on  response for this packet
     # id
     self._request_response_map[packet_id] = None
-    self.stream.send(str(jsonrpc))
+    self.stream.send_string(jsonrpc)
     self.stream.flush()
 
   def _wait_for_response(self, packet_id, timeout):
@@ -270,7 +270,7 @@ class Client:
       while self._request_response_map[packet_id] == None:
         # need to set a wait time otherwise the wait can't be interrupted
         # See http://bugs.python.org/issue8844
-        wait_time = sys.maxint
+        wait_time = threading.TIMEOUT_MAX
         if timeout != None:
           wait_time = timeout - (time.time() - start)
           if wait_time <= 0:
