@@ -71,7 +71,7 @@ void JobEventTest::testFromXmlWithJobId()
   QVERIFY(list.isValid());
   QCOMPARE(list.jobEvents().size(),  2);
 
-  foreach(const MoleQueue::Uit::JobEvent &e, list.jobEvents()) {
+  for (const MoleQueue::Uit::JobEvent &e : list.jobEvents()) {
 
     QCOMPARE(e.acctHost(), QString("ruby.erdc.hpc.mil"));
     QVERIFY(e.eventTime() == 1124393333);
@@ -96,7 +96,7 @@ void JobEventTest::testFromXmlWithJobIdsUser()
   QVERIFY(list.isValid());
   QCOMPARE(list.jobEvents().size(),  2);
 
-  foreach(const MoleQueue::Uit::JobEvent &e, list.jobEvents()) {
+  for (const MoleQueue::Uit::JobEvent &e : list.jobEvents()) {
 
     QCOMPARE(e.acctHost(), QString("ruby.erdc.hpc.mil"));
     QVERIFY(e.eventTime() == 1124393333);

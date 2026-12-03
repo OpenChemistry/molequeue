@@ -21,7 +21,7 @@
 #include <QtXmlPatterns/QXmlNamePool>
 #include <QtXmlPatterns/QXmlQuery>
 #include <QtCore/QList>
-#include <QtCore/QRegExp>
+#include <QtCore/QRegularExpression>
 
 namespace {
 
@@ -35,11 +35,11 @@ public:
   JobEventListXmlReceiver(QXmlNamePool pool);
 
   void  atomicValue ( const QVariant & value ) { Q_UNUSED(value); }
-  void  attribute ( const QXmlName & name, const QStringRef & value ) {
+  void  attribute ( const QXmlName & name, const QStringView & value ) {
     Q_UNUSED(name);
     Q_UNUSED(value);
   }
-  void  characters ( const QStringRef & value );
+  void  characters ( const QStringView & value );
   void  comment ( const QString & value ) { Q_UNUSED(value); }
   void  endDocument () {}
   void  endElement ();
@@ -75,7 +75,7 @@ JobEventListXmlReceiver::JobEventListXmlReceiver(QXmlNamePool pool)
 }
 
 
-void  JobEventListXmlReceiver::characters ( const QStringRef & value )
+void  JobEventListXmlReceiver::characters ( const QStringView & value )
 {
   if (!m_currentName.isEmpty()) {
     m_currentValue.append(value);
@@ -99,9 +99,9 @@ void  JobEventListXmlReceiver::endElement ()
     m_currentEvent.setEventTime(m_currentValue.toInt());
   }
   else if (m_currentName == "jobID") {
-    QRegExp regex ("^(\\d+)\\..*$");
-    regex.indexIn(m_currentValue.trimmed());
-    m_currentEvent.setJobId(regex.cap(1).toLongLong());
+    QRegularExpression regex("^(\\d+)\\..*$");
+    auto match = regex.match(m_currentValue.trimmed());
+    m_currentEvent.setJobId(match.captured(1).toLongLong());
   }
   else if (m_currentName == "jobQueue") {
     m_currentEvent.setJobQueue(m_currentValue);

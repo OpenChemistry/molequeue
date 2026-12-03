@@ -113,7 +113,7 @@ private:
   QModelIndexList selectedFactoryIndices() const;
   QModelIndexList selectedPatternIndices() const;
   OpenWithActionFactory *selectedFactory();
-  QRegExp *selectedRegExp();
+  QRegularExpression *selectedRegExp();
 
   Ui::OpenWithManagerDialog *ui;
 

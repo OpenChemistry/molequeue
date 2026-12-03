@@ -113,14 +113,14 @@ void DirectoryDownload::processDirectoryListing()
   }
 
   // Process directories
-  foreach(const FileInfo& dir, info.directories()) {
+  for (const FileInfo& dir : info.directories()) {
     // enqueue directory include full path ...
     if (dir.name() != "." && dir.name() != "..")
       m_directories.enqueue(info.currentDirectory() + "/" + dir.name());
   }
 
   // Process files
-  foreach(const FileInfo& file, info.files()) {
+  for (const FileInfo& file : info.files()) {
     // enqueue directory include full path ...
     m_files.enqueue(info.currentDirectory() + "/" + file.name());
   }

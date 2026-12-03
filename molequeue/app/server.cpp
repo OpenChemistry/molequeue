@@ -96,7 +96,7 @@ void Server::createConnectionListeners()
   QList<ConnectionListenerFactory *> factories =
     pluginManager->connectionListenerFactories();
 
-  foreach(ConnectionListenerFactory *factory, factories) {
+  for (ConnectionListenerFactory *factory : factories) {
     ConnectionListener *listener = factory->createConnectionListener(this,
                                                                      m_serverName);
     connect(listener, SIGNAL(connectionError(MoleQueue::ConnectionListener::Error,
@@ -142,7 +142,7 @@ void Server::start()
   if(m_connectionListeners.empty())
     createConnectionListeners();
 
-  foreach (ConnectionListener *listener, m_connectionListeners) {
+  for (ConnectionListener *listener : m_connectionListeners) {
     listener->start();
   }
 
@@ -159,12 +159,12 @@ void Server::forceStart()
 
 void Server::stop(bool force) {
 
-  foreach (Connection *conn, m_connections) {
+  for (Connection *conn : m_connections) {
     conn->close();
     delete conn;
   }
 
-  foreach (ConnectionListener *listener, m_connectionListeners) {
+  for (ConnectionListener *listener : m_connectionListeners) {
     listener->stop(force);
     delete listener;
   }
@@ -246,7 +246,7 @@ void Server::clientDisconnected()
   // associated with that connection.
   QList<IdType> moleQueueIds = m_connectionLUT.keys(conn);
 
-  foreach(IdType moleQueueId, moleQueueIds) {
+  for (IdType moleQueueId : moleQueueIds) {
     m_connectionLUT.remove(moleQueueId);
     m_endpointLUT.remove(moleQueueId);
   }
@@ -334,7 +334,7 @@ void Server::handleListQueuesRequest(const Message &message)
   // Build result object (queue list)
   QueueListType queueList = m_queueManager->toQueueList();
   QJsonObject jsonQueueList;
-  foreach (QString queueName, queueList.keys()) {
+  for (QString queueName : queueList.keys()) {
     jsonQueueList.insert(queueName,
                          QJsonArray::fromStringList(queueList[queueName]));
   }
@@ -622,7 +622,7 @@ void Server::handleRegisterOpenWithRequest(const Message &message)
   }
 
   // Validate and extract patterns.
-  QList<QRegExp> patterns;
+  QList<QRegularExpression> patterns;
   if (paramsObject.contains("patterns")) {
     if (!paramsObject["patterns"].isArray()) {
       handleInvalidParams(message, "\"params.patterns\" member must be a JSON "
@@ -630,7 +630,7 @@ void Server::handleRegisterOpenWithRequest(const Message &message)
       return;
     }
 
-    foreach (const QJsonValue &pattern, paramsObject["patterns"].toArray()) {
+    for (const QJsonValue &pattern : paramsObject["patterns"].toArray()) {
       if (!pattern.isObject()) {
         handleInvalidParams(message, "\"params.patterns\" array entries must "
                             "be JSON objects.");
@@ -638,14 +638,13 @@ void Server::handleRegisterOpenWithRequest(const Message &message)
       }
 
       const QJsonObject patternObject = pattern.toObject();
-      QRegExp regexp;
+      QRegularExpression regexp;
       if (patternObject["regexp"].isString()) {
-        regexp.setPatternSyntax(QRegExp::RegExp2);
         regexp.setPattern(patternObject["regexp"].toString());
       }
       else if (patternObject["wildcard"].isString()) {
-        regexp.setPatternSyntax(QRegExp::WildcardUnix);
-        regexp.setPattern(patternObject["wildcard"].toString());
+        regexp.setPattern(QRegularExpression::wildcardToRegularExpression(
+          patternObject["wildcard"].toString()));
       }
       else {
         handleInvalidParams(message, "\"params.patterns\" contains an entry "
@@ -655,8 +654,8 @@ void Server::handleRegisterOpenWithRequest(const Message &message)
 
       if (patternObject.contains("caseSensitive")) {
         bool caseSensitive(patternObject.value("caseSensitive").toBool(true));
-        regexp.setCaseSensitivity(caseSensitive ? Qt::CaseSensitive
-                                                : Qt::CaseInsensitive);
+        if (!patternObject.value("caseSensitive").toBool(true))
+          regexp.setPatternOptions(QRegularExpression::CaseInsensitiveOption);
       }
 
       patterns << regexp;
@@ -665,7 +664,7 @@ void Server::handleRegisterOpenWithRequest(const Message &message)
 
   // If no patterns are specified, match all files:
   if (patterns.empty())
-    patterns << QRegExp("*", Qt::CaseSensitive, QRegExp::WildcardUnix);
+    patterns << QRegularExpression::fromWildcard(QString("*"));
 
   // Get existing open-with handlers
   ActionFactoryManager *afm = ActionFactoryManager::instance();
@@ -673,13 +672,13 @@ void Server::handleRegisterOpenWithRequest(const Message &message)
       afm->factoriesOfType<OpenWithActionFactory>();
 
   // Check for name conflicts:
-  foreach (const OpenWithActionFactory *factory, factories) {
+  for (const OpenWithActionFactory *factory : factories) {
     if (factory->name() == name) {
       Message error = message.generateErrorResponse();
       error.setErrorCode(1);
       error.setErrorMessage(
-            QLatin1Literal("Name conflict: An open-with handler named '") % name
-            % QLatin1Literal("' already exists."));
+            QLatin1String("Name conflict: An open-with handler named '") % name
+            % QLatin1String("' already exists."));
       error.send();
       return;
     }
@@ -716,7 +715,7 @@ void Server::handleListOpenWithNamesRequest(const Message &message)
   QList<OpenWithActionFactory*> handlers(
         afm->factoriesOfType<OpenWithActionFactory>());
   QJsonArray result;
-  foreach (OpenWithActionFactory *handler, handlers)
+  for (OpenWithActionFactory *handler : handlers)
     result.append(handler->name());
 
   // Create response message
@@ -746,7 +745,7 @@ void Server::handleUnregisterOpenWithRequest(const Message &message)
   QList<OpenWithActionFactory*> handlers =
       afm->factoriesOfType<OpenWithActionFactory>();
   OpenWithActionFactory *handler;
-  foreach (OpenWithActionFactory *h, handlers) {
+  for (OpenWithActionFactory *h : handlers) {
     if (handlerName == h->name()) {
       handler = h;
       break;

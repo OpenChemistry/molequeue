@@ -95,7 +95,7 @@ QList<JobActionFactory *>
 ActionFactoryManager::factories(JobActionFactory::Flags flags) const
 {
   QList<JobActionFactory *> result;
-  foreach (JobActionFactory *factory, m_factories) {
+  for (JobActionFactory *factory : m_factories) {
     if ((factory->flags() & flags) == flags)
       result << factory;
   }

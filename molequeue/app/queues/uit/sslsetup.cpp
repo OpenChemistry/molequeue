@@ -55,7 +55,7 @@ void SslSetup::init()
     QSslConfiguration::setDefaultConfiguration(sslConf);
 
     if (!sslCertsLoaded) {
-      foreach(const QString &dir, certDirs) {
+      for (const QString &dir : certDirs) {
         if (QDir(dir).exists()) {
           bool added = QSslSocket::addDefaultCaCertificates(dir + "/*",
                                                             QSsl::Pem,

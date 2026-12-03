@@ -208,7 +208,7 @@ void UitQueueWidget::updateHostList(const Uit::UserHostAssocList &list)
 
   QString currentHost = ui->hostNameComboBox->currentText();
   ui->hostNameComboBox->clear();
-  foreach(const Uit::UserHostAssoc hostAssoc, hostAssocs) {
+  for (const Uit::UserHostAssoc hostAssoc : hostAssocs) {
     ui->hostNameComboBox->addItem(hostAssoc.hostName(), hostAssoc.hostId());
   }
 

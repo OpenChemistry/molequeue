@@ -61,7 +61,7 @@ void QueueManager::readSettings()
     return;
   }
 
-  foreach (const QString &queueFileName,
+  for (const QString &queueFileName :
            queueDir.entryList(QStringList()<<"*.mqq", QDir::Files)) {
     QString absoluteFileName = queueDir.absoluteFilePath(queueFileName);
     QString queueName = QFileInfo(queueFileName).baseName();
@@ -87,7 +87,7 @@ void QueueManager::readSettings()
 
 void QueueManager::writeSettings() const
 {
-  foreach (const Queue* queue, queues())
+  for (const Queue* queue : queues())
     queue->writeSettings();
 }
 
@@ -170,7 +170,7 @@ bool QueueManager::removeQueue(const QString &name)
 QueueListType QueueManager::toQueueList() const
 {
   QueueListType queueList;
-  foreach(const Queue *queue, m_queues)
+  for (const Queue *queue : m_queues)
     queueList.insert(queue->name(), queue->programNames());
 
   return queueList;
@@ -178,7 +178,7 @@ QueueListType QueueManager::toQueueList() const
 
 void QueueManager::updateRemoteQueues() const
 {
-  foreach (Queue *queue, m_queues) {
+  for (Queue *queue : m_queues) {
     if (QueueRemote *remote = qobject_cast<QueueRemote*>(queue)) {
       remote->requestQueueUpdate();
     }

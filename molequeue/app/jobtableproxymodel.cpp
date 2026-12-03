@@ -68,7 +68,9 @@ void JobTableProxyModel::setFilterString(const QString &str)
 
   m_filterString = str;
   saveState();
-  invalidateFilter();
+  beginFilterChange();
+  invalidate();
+  endFilterChange();
 }
 
 void JobTableProxyModel::setShowStatusNew(bool show)
@@ -78,7 +80,9 @@ void JobTableProxyModel::setShowStatusNew(bool show)
 
   m_showStatusNew = show;
   saveState();
-  invalidateFilter();
+  beginFilterChange();
+  invalidate();
+  endFilterChange();
 }
 
 void JobTableProxyModel::setShowStatusSubmitted(bool show)
@@ -88,7 +92,9 @@ void JobTableProxyModel::setShowStatusSubmitted(bool show)
 
   m_showStatusSubmitted = show;
   saveState();
-  invalidateFilter();
+  beginFilterChange();
+  invalidate();
+  endFilterChange();
 }
 
 void JobTableProxyModel::setShowStatusQueued(bool show)
@@ -98,7 +104,9 @@ void JobTableProxyModel::setShowStatusQueued(bool show)
 
   m_showStatusQueued = show;
   saveState();
-  invalidateFilter();
+  beginFilterChange();
+  invalidate();
+  endFilterChange();
 }
 
 void JobTableProxyModel::setShowStatusRunning(bool show)
@@ -108,7 +116,9 @@ void JobTableProxyModel::setShowStatusRunning(bool show)
 
   m_showStatusRunning = show;
   saveState();
-  invalidateFilter();
+  beginFilterChange();
+  invalidate();
+  endFilterChange();
 }
 
 void JobTableProxyModel::setShowStatusFinished(bool show)
@@ -118,7 +128,9 @@ void JobTableProxyModel::setShowStatusFinished(bool show)
 
   m_showStatusFinished = show;
   saveState();
-  invalidateFilter();
+  beginFilterChange();
+  invalidate();
+  endFilterChange();
 }
 
 void JobTableProxyModel::setShowStatusCanceled(bool show)
@@ -128,7 +140,9 @@ void JobTableProxyModel::setShowStatusCanceled(bool show)
 
   m_showStatusCanceled = show;
   saveState();
-  invalidateFilter();
+  beginFilterChange();
+  invalidate();
+  endFilterChange();
 }
 
 void JobTableProxyModel::setShowStatusError(bool show)
@@ -138,7 +152,9 @@ void JobTableProxyModel::setShowStatusError(bool show)
 
   m_showStatusError = show;
   saveState();
-  invalidateFilter();
+  beginFilterChange();
+  invalidate();
+  endFilterChange();
 }
 
 void JobTableProxyModel::setShowHiddenJobs(bool show)
@@ -148,7 +164,9 @@ void JobTableProxyModel::setShowHiddenJobs(bool show)
 
   m_showHiddenJobs = show;
   saveState();
-  invalidateFilter();
+  beginFilterChange();
+  invalidate();
+  endFilterChange();
 }
 
 bool JobTableProxyModel::filterAcceptsRow(int sourceRow,
@@ -202,36 +220,36 @@ bool JobTableProxyModel::filterAcceptsRow(int sourceRow,
   }
 
   if (!m_filterString.isEmpty()) {
-    QStringList filterTerms = m_filterString.split(QRegExp("\\s+"),
-                                                   QString::SkipEmptyParts);
-    foreach (QString fullTerm, filterTerms) {
+    QStringList filterTerms = m_filterString.split(QRegularExpression("\\s+"),
+                                                   Qt::SkipEmptyParts);
+    for (QString fullTerm : filterTerms) {
       bool termMatch = false;
       bool isNegated = false;
 
-      QStringRef term(&fullTerm);
+      QStringView term(fullTerm);
       // terms starting with '-' should not be present
       if (term.startsWith('-')) {
         isNegated = true;
-        term = fullTerm.midRef(1);
+        term = term.mid(1);
       }
 
       for (int i = 0; i < static_cast<int>(sourceModel()->columnCount()); ++i) {
         const QVariant disp = sourceModel()->data(
               sourceModel()->index(sourceRow, i), Qt::DisplayRole);
-        if (disp.canConvert(QVariant::String)) {
+        if (disp.canConvert<QString>()) {
           if (disp.toString().contains(term, Qt::CaseInsensitive)) {
             termMatch = true;
             break;
           } // end if string matches
         } // end if variant is string
-      } // end foreach column
+      } // end for column
 
       // If the term matches in a negated search or vice-versa, the row is
       // not shown
       if (termMatch == isNegated)
         return false;
 
-    } // end foreach term
+    } // end for term
 
 
   } // end if filter string exists

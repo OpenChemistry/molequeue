@@ -81,9 +81,9 @@ bool QueueLocal::writeJsonSettings(QJsonObject &json, bool exportOnly,
 
   if (!exportOnly) {
     QJsonArray jobsToResumeArray;
-    foreach (IdType jobId, m_runningJobs.keys())
+    for (IdType jobId : m_runningJobs.keys())
       jobsToResumeArray.append(idTypeToJson(jobId));
-    foreach (IdType jobId, m_pendingJobQueue)
+    for (IdType jobId : m_pendingJobQueue)
       jobsToResumeArray.append(idTypeToJson(jobId));
     json.insert("jobsToResume", jobsToResumeArray);
   }
@@ -110,7 +110,7 @@ bool QueueLocal::readJsonSettings(const QJsonObject &json, bool importOnly,
     }
 
     QJsonArray jobsToResumeArray = json.value("jobsToResume").toArray();
-    foreach (QJsonValue val, jobsToResumeArray) {
+    for (QJsonValue val : jobsToResumeArray) {
       if (!val.isDouble()) {
         Logger::logError(tr("Error reading queue settings: Invalid format:\n%1")
                          .arg(QString(QJsonDocument(json).toJson())));
@@ -195,12 +195,7 @@ void QueueLocal::processStarted()
   if (moleQueueId == 0)
     return;
 
-  IdType queueId;
-#ifdef _WIN32
-  queueId = static_cast<IdType>(process->pid()->dwProcessId);
-#else // WIN32
-  queueId = static_cast<IdType>(process->pid());
-#endif // WIN32
+  IdType queueId = static_cast<IdType>(process->processId());
 
   // Get pointer to jobmanager to lookup job
   if (!m_server) {
@@ -300,7 +295,7 @@ void QueueLocal::checkJobQueue()
     return;
 
   int coresInUse = 0;
-  foreach(IdType moleQueueId, m_runningJobs.keys()) {
+  for (IdType moleQueueId : m_runningJobs.keys()) {
     const Job job = m_server->jobManager()->lookupJobByMoleQueueId(moleQueueId);
     if (job.isValid())
       coresInUse += job.numberOfCores();

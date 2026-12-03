@@ -493,7 +493,7 @@ void QueueUit::handleQueueUpdate(const QList<Uit::JobEvent> &jobEvents)
   QMap<IdType, QList<Uit::JobEvent> > eventMap;
 
   // Filter JobEvents by jobId
-  foreach(const Uit::JobEvent& jobEvent, jobEvents) {
+  for (const Uit::JobEvent& jobEvent : jobEvents) {
 
     QList<Uit::JobEvent> events;
 
@@ -504,7 +504,7 @@ void QueueUit::handleQueueUpdate(const QList<Uit::JobEvent> &jobEvents)
     eventMap[jobEvent.jobId()].append(jobEvent);
   }
 
-  foreach(IdType queueId, queueIds) {
+  for (IdType queueId : queueIds) {
 
     IdType moleQueueId = m_jobs.value(queueId, InvalidId);
 

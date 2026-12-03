@@ -33,11 +33,11 @@ public:
   FileInfoXmlReceiver(QXmlNamePool pool);
 
   void  atomicValue ( const QVariant & value ) { Q_UNUSED(value); }
-  void  attribute ( const QXmlName & name, const QStringRef & value ) {
+  void  attribute ( const QXmlName & name, const QStringView & value ) {
     Q_UNUSED(name);
     Q_UNUSED(value);
   }
-  void  characters ( const QStringRef & value );
+  void  characters ( const QStringView & value );
   void  comment ( const QString & value ) { Q_UNUSED(value); }
   void  endDocument () {};
   void  endElement ();
@@ -72,7 +72,7 @@ FileInfoXmlReceiver::FileInfoXmlReceiver(QXmlNamePool pool)
 
 }
 
-void  FileInfoXmlReceiver::characters ( const QStringRef & value )
+void  FileInfoXmlReceiver::characters ( const QStringView & value )
 {
   if (!m_currentName.isEmpty()) {
     m_currentValue.append(value);

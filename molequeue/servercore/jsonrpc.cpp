@@ -50,7 +50,7 @@ void JsonRpc::addConnectionListener(ConnectionListener *connlist)
 void JsonRpc::removeConnectionListener(ConnectionListener *connlist)
 {
   disconnect(0, connlist);
-  foreach(Connection *conn, m_connections.value(connlist))
+  for (Connection *conn : m_connections.value(connlist))
     this->removeConnection(connlist, conn);
 
   m_connections.remove(connlist);
@@ -91,7 +91,7 @@ void JsonRpc::removeConnection(ConnectionListener *connlist, Connection *conn)
 void JsonRpc::removeConnection(Connection *conn)
 {
   // Find the connection listener:
-  foreach (ConnectionListener *connlist, m_connections.keys()) {
+  for (ConnectionListener *connlist : m_connections.keys()) {
     if (m_connections[connlist].contains(conn)) {
       removeConnection(connlist, conn);
       return;
@@ -162,7 +162,7 @@ void JsonRpc::handleJsonValue(Connection *conn, const EndpointIdType &endpoint,
   // Handle batch requests recursively
   if (json.isArray()) {
     /// @todo Stage batch replies into an array before sending.
-    foreach (const QJsonValue &val, json.toArray())
+    for (const QJsonValue &val : json.toArray())
       handleJsonValue(conn, endpoint, val);
     return;
   }

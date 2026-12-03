@@ -18,7 +18,7 @@
 #define MOLEQUEUE_OPENWITHPATTERNMODEL_H
 
 #include <QtCore/QAbstractItemModel>
-#include <QtCore/QRegExp>
+#include <QtCore/QRegularExpression>
 #include <QtCore/QList>
 
 namespace MoleQueue {
@@ -73,11 +73,16 @@ public:
     ComboIndexRole = Qt::UserRole
   };
 
-  void setRegExps(QList<QRegExp> *regexps);
+  void setRegExps(QList<QRegularExpression> *regexps);
 
 protected:
-  bool indexIsValid(const QModelIndex &ind) const;
-  QList<QRegExp> *m_regexps;
+  struct Pattern {
+    QRegularExpression regexp;
+    PatternType regexpType;
+    QString regexSource;
+  };
+  bool indexIsValid(const QModelIndex& ind) const;
+  QList<Pattern> m_regexps;
 };
 
 } // end namespace MoleQueue

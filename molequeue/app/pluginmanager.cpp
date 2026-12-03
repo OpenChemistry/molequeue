@@ -76,7 +76,7 @@ PluginManager::PluginManager(QObject *p) : QObject(p)
   if (debugPlugins) {
     qDebug() << "  pluginsDir:" << pluginsDir.absolutePath();
     int count = 0;
-    foreach(const QString &pluginPath, pluginsDir.entryList(QDir::Files)) {
+    for (const QString &pluginPath : pluginsDir.entryList(QDir::Files)) {
       ++count;
       qDebug() << " " << pluginsDir.absolutePath() + "/" + pluginPath;
     }
@@ -106,7 +106,7 @@ PluginManager * PluginManager::instance()
 
 void PluginManager::load()
 {
-  foreach(const QString &dir, m_pluginDirs)
+  for (const QString &dir : m_pluginDirs)
     load(dir);
 }
 
@@ -115,7 +115,7 @@ void PluginManager::load(const QString &path)
   QDir dir(path);
   qDebug() << "Checking for plugins in" << path;
   qDebug() << dir.entryList(QDir::Files);
-  foreach(const QString &pluginPath, dir.entryList(QDir::Files)) {
+  for (const QString &pluginPath : dir.entryList(QDir::Files)) {
     QPluginLoader pluginLoader(dir.absolutePath() + QDir::separator() + pluginPath);
 
     if (pluginLoader.isLoaded()) {

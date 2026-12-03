@@ -213,7 +213,7 @@ void FileSpecificationTest::fileExists()
 {
   QTemporaryFile file;
   // filename isn't generated until open is called.
-  file.open();
+  std::ignore = file.open();
 
   FileSpecification spec(&file, FileSpecification::PathFileSpecification);
   QVERIFY(spec.fileExists());
@@ -253,7 +253,7 @@ void FileSpecificationTest::contents()
 {
   QTemporaryFile file;
   // filename isn't available until open is called.
-  file.open();
+  std::ignore = file.open();
   QString content("I'm sample input file contents!\n");
   FileSpecification spec(file.fileName(), content);
   QCOMPARE(spec.contents(), content);

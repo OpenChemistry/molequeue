@@ -36,7 +36,7 @@ bool recursiveRemoveDirectory(const QString &p, bool deleteContentsOnly)
   dir.setPath(path);
 
   if (dir.exists()) {
-    foreach (QFileInfo info, dir.entryInfoList(
+    for (QFileInfo info : dir.entryInfoList(
                QDir::NoDotAndDotDot | QDir::System | QDir::Hidden |
                QDir::AllDirs | QDir::Files, QDir::DirsFirst)) {
 
@@ -73,7 +73,7 @@ bool recursiveCopyDirectory(const QString &from, const QString &to)
       return false;
   }
 
-  foreach (QFileInfo info, fromDir.entryInfoList(
+  for (QFileInfo info : fromDir.entryInfoList(
              QDir::NoDotAndDotDot | QDir::System | QDir::Hidden |
              QDir::AllDirs | QDir::Files, QDir::DirsFirst)) {
     QString newTargetPath = QString ("%1/%2")

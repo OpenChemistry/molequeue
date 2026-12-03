@@ -51,7 +51,7 @@ void JobManager::loadJobState(const QString &path)
 {
   m_itemModel->beginResetModel();
   QDir dir(path);
-  foreach (const QString &subDirName,
+  for (const QString &subDirName :
            dir.entryList(QDir::AllDirs | QDir::NoDotAndDotDot)) {
     QString stateFilename(QDir::cleanPath(dir.absolutePath() + "/" +
                                           subDirName + "/mqjobinfo.json"));
@@ -73,7 +73,7 @@ void JobManager::loadJobState(const QString &path)
 
 void JobManager::syncJobState() const
 {
-  foreach (JobData *jobdata, m_jobs) {
+  for (JobData *jobdata : m_jobs) {
     if (jobdata->needsSync())
       jobdata->save();
   }
@@ -146,13 +146,13 @@ void JobManager::removeJob(const Job &job)
 
 void JobManager::removeJobs(const QList<Job> &jobsToRemove)
 {
-  foreach (const Job &job, jobsToRemove)
+  for (const Job &job : jobsToRemove)
     removeJob(job);
 }
 
 void JobManager::removeJobs(const QList<IdType> &moleQueueIds)
 {
-  foreach(IdType moleQueueId, moleQueueIds)
+  for (IdType moleQueueId : moleQueueIds)
     removeJob(moleQueueId);
 }
 
@@ -165,7 +165,7 @@ QList<Job> JobManager::jobsWithJobState(JobState state)
 {
   QList<Job> result;
 
-  foreach (JobData *jobdata, m_jobs) {
+  for (JobData *jobdata : m_jobs) {
     if (jobdata->jobState() == state)
       result << Job(jobdata);
   }

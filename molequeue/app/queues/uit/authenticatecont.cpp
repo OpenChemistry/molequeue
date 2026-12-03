@@ -39,7 +39,7 @@ QString AuthenticateCont::toXml() const
   xmlWriter.writeTextElement("auth__session__id", m_authSessionId);
   xmlWriter.writeStartElement("prompts");
 
-  foreach(const Prompt &p, m_prompts) {
+  for (const Prompt &p : m_prompts) {
     xmlWriter.writeStartElement("Prompt");
     xmlWriter.writeTextElement("id", QString::number(p.id()));
     xmlWriter.writeTextElement("prompt", p.prompt());

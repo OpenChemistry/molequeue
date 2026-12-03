@@ -89,7 +89,7 @@ QString QueueOar::generateQueueRequestCommand()
 {
   QList<IdType> queueIds(m_jobs.keys());
   QStringList queueIdStringList;
-  foreach (IdType id, queueIds) {
+  for (IdType id : queueIds) {
     if (id != InvalidId)
       queueIdStringList << QString::number(id);
   }
@@ -102,12 +102,12 @@ bool QueueOar::parseQueueId(const QString &submissionOutput, IdType *queueId)
 {
   // Assuming submissionOutput is:
   // OAR_JOB_ID=8160394
-  QRegExp parser("OAR_JOB_ID=(\\d+)");
+  QRegularExpression parser("OAR_JOB_ID=(\\d+)");
 
-  int ind = parser.indexIn(submissionOutput);
-  if (ind >= 0) {
+  auto match = parser.match(submissionOutput);
+  if (match.hasCaptured(1)) {
     bool ok;
-    *queueId = static_cast<IdType>(parser.cap(1).toInt(&ok));
+    *queueId = static_cast<IdType>(match.captured(1).toInt(&ok));
     return ok;
   }
   return false;
@@ -123,18 +123,18 @@ bool QueueOar::parseQueueLine(const QString &queueListOutput,
   // --------- - -------- ---------- ------------------------------------------------
   // 8160394   R kchoi       0:01:18 R=1,W=0:10:0,J=B (Karma=0.000)
 
-  QRegExp parser("^\\s*(\\d+)"  // job-ID
-                 "\\s+(\\w+)"   // state
-                 "\\s+\\S+");   // user
+  QRegularExpression parser("^\\s*(\\d+)" // job-ID
+                            "\\s+(\\w+)"  // state
+                            "\\s+\\S+");  // user
 
-  int ind = parser.indexIn(queueListOutput);
-  if (ind >= 0) {
+  auto match = parser.match(queueListOutput);
+  if (match.hasCaptured(1) && match.hasCaptured(2)) {
     bool ok;
-    *queueId = static_cast<IdType>(parser.cap(1).toInt(&ok));
+    *queueId = static_cast<IdType>(match.captured(1).toInt(&ok));
     if (!ok)
       return false;
 
-    QString stateStr(parser.cap(2).toLower());
+    QString stateStr(match.captured(2).toLower());
 
     // JOB STATE CODES
     //

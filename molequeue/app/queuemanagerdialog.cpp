@@ -77,7 +77,7 @@ void QueueManagerDialog::addQueue()
 void QueueManagerDialog::removeQueue()
 {
   QList<Queue*> toRemove = getSelectedQueues();
-  foreach (Queue* queue, toRemove) {
+  for (Queue* queue : toRemove) {
     m_queueManager->removeQueue(queue);
     queue->deleteLater();
   }
@@ -201,12 +201,12 @@ QList<int> QueueManagerDialog::getSelectedRows()
   QItemSelection sel (ui->queueTable->selectionModel()->selection());
 
   QList<int> rows;
-  foreach (const QModelIndex &ind, sel.indexes()) {
+  for (const QModelIndex &ind : sel.indexes()) {
     if (!rows.contains(ind.row()))
       rows << ind.row();
   }
 
-  qSort(rows);
+  std::sort(rows.begin(), rows.end());
   return rows;
 }
 
@@ -215,7 +215,7 @@ QList<Queue *> QueueManagerDialog::getSelectedQueues()
   QList<Queue *> allQueues = m_queueManager->queues();
   QList<Queue *> selectedQueues;
 
-  foreach (int i, getSelectedRows())
+  for (int i : getSelectedRows())
     selectedQueues << allQueues.at(i);
 
   return selectedQueues;

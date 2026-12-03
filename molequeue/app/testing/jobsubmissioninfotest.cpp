@@ -57,12 +57,11 @@ void JobSubmissionInfoTest::testJobNumberRegex()
 {
   QString testJobString = "234234.sdb\n";
 
-  QRegExp parser ("^(\\d+)\\.sdb$");
-  int index = parser.indexIn(testJobString.trimmed());
+  QRegularExpression parser("^(\\d+)\\.sdb$");
+  auto match = parser.match(testJobString.trimmed());
 
-  QVERIFY(index != -1);
-  QCOMPARE(parser.cap(1), QString("234234"));
-
+  QVERIFY(match.hasCaptured(1));
+  QCOMPARE(match.captured(1), QString("234234"));
 }
 
 QTEST_MAIN(JobSubmissionInfoTest)

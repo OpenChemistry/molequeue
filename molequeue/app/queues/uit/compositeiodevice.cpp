@@ -78,7 +78,7 @@ qint64 CompositeIODevice::size () const
 {
   qint64 totalSize = 0;
 
-  foreach(const QIODevice *device, m_devices)
+  for (const QIODevice *device : m_devices)
     totalSize += device->size();
 
   return totalSize;

@@ -45,7 +45,7 @@ bool DummyQueueRemote::parseQueueLine(const QString &queueListOutput,
                                       IdType *queueId, JobState *state)
 {
   // Output is "[queueId] [stateAsString]"
-  QStringList split = queueListOutput.split(QRegExp("\\s+"));
+  QStringList split = queueListOutput.split(QRegularExpression("\\s+"));
   if (split.size() < 2)
     return false;
 

@@ -85,7 +85,7 @@ Logger::Logger() :
 
     if (logObject.value("entries").isArray()) {
       const QJsonArray &entries = logObject.value("entries").toArray();
-      foreach (QJsonValue val, entries) {
+      for (QJsonValue val : entries) {
         if (val.isObject())
           m_log.push_back(LogEntry(val.toObject()));
       }
@@ -109,7 +109,7 @@ Logger::~Logger()
     root.insert("maxEntries", static_cast<double>(m_maxEntries));
 
     QJsonArray entriesArray;
-    foreach(const LogEntry &entry, m_log) {
+    for (const LogEntry &entry : m_log) {
       QJsonObject entryObject;
       entry.writeSettings(entryObject);
       entriesArray.append(entryObject);
@@ -254,7 +254,7 @@ void Logger::trimLog()
 {
   if (m_log.size() > m_maxEntries) {
     m_log.erase(m_log.begin(),
-                m_log.begin() + (m_log.size() - m_maxEntries));
+                std::next(m_log.begin(), m_log.size() - m_maxEntries));
   }
 }
 

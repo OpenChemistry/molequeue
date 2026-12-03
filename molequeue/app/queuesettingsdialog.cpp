@@ -26,11 +26,13 @@
 #include "program.h"
 #include "programconfiguredialog.h"
 
+#include <algorithm>
+
 #include <QtGui/QCloseEvent>
 #include <QtWidgets/QFileDialog>
 #include <QtGui/QKeyEvent>
 #include <QtWidgets/QMessageBox>
-#include <QtGui/QRegExpValidator>
+#include <QtGui/QRegularExpressionValidator>
 #include <QtWidgets/QHeaderView>
 
 #include <QtCore/QDir>
@@ -86,8 +88,8 @@ QueueSettingsDialog::QueueSettingsDialog(Queue *queue, QWidget *parentObject)
   connect(ui->nameLineEdit, SIGNAL(textChanged(QString)), SLOT(setDirty()));
   connect(ui->tabWidget, SIGNAL(currentChanged(int)), SLOT(tabChanged(int)));
 
-  ui->nameLineEdit->setValidator(new QRegExpValidator(
-                                   QRegExp(VALID_NAME_REG_EXP)));
+  ui->nameLineEdit->setValidator(new QRegularExpressionValidator(
+                                   QRegularExpression(VALID_NAME_REG_EXP)));
 
   setDirty(false);
 }
@@ -134,7 +136,7 @@ void QueueSettingsDialog::removeProgramClicked()
 {
   QList<Program*> selection = getSelectedPrograms();
 
-  foreach (Program *prog, selection)
+  for (Program *prog : selection)
     m_model->removeProgram(prog);
 
   setEnabledProgramButtons(
@@ -213,12 +215,12 @@ QList<int> QueueSettingsDialog::getSelectedRows()
   QItemSelection sel (ui->programsTable->selectionModel()->selection());
 
   QList<int> rows;
-  foreach (const QModelIndex &ind, sel.indexes()) {
+  for (const QModelIndex &ind : sel.indexes()) {
     if (!rows.contains(ind.row()))
       rows << ind.row();
   }
 
-  qSort(rows);
+  std::sort(rows.begin(), rows.end());
   return rows;
 }
 
@@ -227,7 +229,7 @@ QList<Program *> QueueSettingsDialog::getSelectedPrograms()
   QList<Program *> allPrograms = m_queue->programs();
   QList<Program *> selectedPrograms;
 
-  foreach (int i, getSelectedRows())
+  for (int i : getSelectedRows())
     selectedPrograms << allPrograms.at(i);
 
   return selectedPrograms;

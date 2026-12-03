@@ -21,6 +21,8 @@
 #include <QtGui/QTextCursor>
 #include <QtGui/QTextDocument>
 
+#include <QRegularExpression>
+
 namespace MoleQueue {
 
 TemplateKeywordDialog::TemplateKeywordDialog(QWidget *parent_) :
@@ -183,7 +185,7 @@ void TemplateKeywordDialog::addKeywordHeader(const QString &header,
 void TemplateKeywordDialog::addKeywordMap(const QMap<QString, QString> &map,
                                           QTextCursor &cur)
 {
-  foreach (const QString &keyword, map.keys()) {
+  for (const QString &keyword : map.keys()) {
     const QString &desc = map[keyword];
     cur.insertBlock(m_keywordListBlockFormat);
     cur.setCharFormat(m_keywordDescriptionCharFormat);
@@ -197,7 +199,7 @@ void TemplateKeywordDialog::highlightKeywords()
   QTextCursor cur(doc);
   cur.movePosition(QTextCursor::Start);
 
-  QRegExp expr("[^\\$]?\\${2,2}[^\\$\\s]+\\${2,2}[^\\$]?");
+  QRegularExpression expr("[^\\$]?\\${2,2}[^\\$\\s]+\\${2,2}[^\\$]?");
 
   cur = doc->find(expr, cur);
   while (!cur.isNull()) {

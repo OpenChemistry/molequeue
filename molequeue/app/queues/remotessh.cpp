@@ -353,14 +353,14 @@ void QueueRemoteSsh::handleQueueUpdate()
     return;
   }
 
-  QStringList output = conn->output().split("\n", QString::SkipEmptyParts);
+  QStringList output = conn->output().split("\n", Qt::SkipEmptyParts);
 
   // Get list of submitted queue ids so that we detect when jobs have left
   // the queue.
   QList<IdType> queueIds = m_jobs.keys();
 
   MoleQueue::JobState state;
-  foreach (QString line, output) {
+  for (QString line : output) {
     IdType queueId;
     if (parseQueueLine(line, &queueId, &state)) {
       IdType moleQueueId = m_jobs.value(queueId, InvalidId);
@@ -385,7 +385,7 @@ void QueueRemoteSsh::handleQueueUpdate()
   }
 
   // Now copy back any jobs that have left the queue
-  foreach (IdType queueId, queueIds)
+  for (IdType queueId : queueIds)
     beginFinalizeJob(queueId);
 
   m_isCheckingQueue = false;
@@ -636,7 +636,7 @@ QString QueueRemoteSsh::generateQueueRequestCommand()
 {
   QList<IdType> queueIds = m_jobs.keys();
   QString queueIdString;
-  foreach (IdType id, queueIds) {
+  for (IdType id : queueIds) {
     if (id != InvalidId)
       queueIdString += QString::number(id) + " ";
   }

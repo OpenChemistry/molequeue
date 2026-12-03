@@ -122,7 +122,7 @@ void QueueRemote::replaceKeywords(QString &launchScript,
   }
   // Otherwise, erase all lines containing the keyword
   else {
-    QRegExp expr("\\n[^\\n]*\\${3,3}maxWallTime\\${3,3}[^\\n]*\\n");
+    QRegularExpression expr("\\n[^\\n]*\\${3,3}maxWallTime\\${3,3}[^\\n]*\\n");
     launchScript.replace(expr, "\n");
   }
 
@@ -194,7 +194,7 @@ void QueueRemote::submitPendingJobs()
     return;
   }
 
-  foreach (const IdType moleQueueId, m_pendingSubmission) {
+  for (const IdType moleQueueId : m_pendingSubmission) {
     Job job = jobManager->lookupJobByMoleQueueId(moleQueueId);
     // Kick off the submission process...
     beginJobSubmission(job);
@@ -289,7 +289,7 @@ void QueueRemote::removeStaleJobs()
                             "resubmitted.").arg(it.value()).arg(name()),
                          it.value());
       }
-      foreach (IdType queueId, staleQueueIds)
+      for (IdType queueId : staleQueueIds)
         m_jobs.remove(queueId);
     }
   }

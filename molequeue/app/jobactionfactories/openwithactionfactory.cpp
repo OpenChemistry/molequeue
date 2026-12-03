@@ -25,7 +25,8 @@
 #include "../queuemanager.h"
 #include "../server.h"
 
-#include <QtWidgets/QAction>
+#include <QtGui/QAction>
+
 #include <QtWidgets/QFileDialog>
 #include <QtWidgets/QMessageBox>
 #include <QtWidgets/QProgressDialog>
@@ -269,7 +270,7 @@ void OpenWithActionFactory::readSettings(QSettings &settings)
   int numPatterns = settings.beginReadArray("patterns");
   for (int i = 0; i < numPatterns; ++i) {
     settings.setArrayIndex(i);
-    m_filePatterns << settings.value("regexp").toRegExp();
+    m_filePatterns << settings.value("regexp").toRegularExpression();
   }
   settings.endArray();
 }
@@ -331,7 +332,7 @@ QList<QAction *> OpenWithActionFactory::createActions()
     m_menuText = tr("Open '%1' with %2")
         .arg(job.description(), name());
     QStringList fileNames = m_fileNames.keys();
-    foreach (const QString &fileName, fileNames) {
+    for (const QString &fileName : fileNames) {
       QAction *newAction = new QAction(fileName, NULL);
       newAction->setData(QVariant::fromValue(job));
       newAction->setProperty("fileName", m_fileNames.value(fileName));
@@ -405,22 +406,22 @@ QString OpenWithActionFactory::rpcMethod() const
       : QString();
 }
 
-QList<QRegExp> OpenWithActionFactory::filePatterns() const
+QList<QRegularExpression> OpenWithActionFactory::filePatterns() const
 {
   return m_filePatterns;
 }
 
-QList<QRegExp> &OpenWithActionFactory::filePatternsRef()
+QList<QRegularExpression> &OpenWithActionFactory::filePatternsRef()
 {
   return m_filePatterns;
 }
 
-const QList<QRegExp> &OpenWithActionFactory::filePatternsRef() const
+const QList<QRegularExpression> &OpenWithActionFactory::filePatternsRef() const
 {
   return m_filePatterns;
 }
 
-void OpenWithActionFactory::setFilePatterns(const QList<QRegExp> &patterns)
+void OpenWithActionFactory::setFilePatterns(const QList<QRegularExpression> &patterns)
 {
   m_filePatterns = patterns;
 }
@@ -480,7 +481,7 @@ bool OpenWithActionFactory::scanDirectoryForRecognizedFiles(
   // Recursively check subdirectories
   QStringList subDirs(dir.entryList(QDir::Dirs | QDir::Readable |
                                     QDir::NoDotAndDotDot, QDir::Name));
-  foreach (const QString &subDir, subDirs) {
+  for (const QString &subDir : subDirs) {
     if (scanDirectoryForRecognizedFiles(baseDir,
                                         QDir(dir.absoluteFilePath(subDir))))
       result = true;
@@ -489,9 +490,9 @@ bool OpenWithActionFactory::scanDirectoryForRecognizedFiles(
   QStringList entries(dir.entryList(QDir::Files | QDir::Readable,
                                     QDir::Name));
 
-  foreach (const QString &fileName, entries) {
-    foreach (const QRegExp &regexp, m_filePatterns) {
-      if (regexp.indexIn(fileName) >= 0) {
+  for (const QString& fileName : entries) {
+    for (const QRegularExpression& regexp : m_filePatterns) {
+      if (regexp.match(fileName).hasMatch()) {
         result = true;
         m_fileNames.insert(
               baseDir.relativeFilePath(dir.absoluteFilePath(fileName)),
