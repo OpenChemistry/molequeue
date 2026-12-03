@@ -21,6 +21,8 @@
 #include "program.h"
 #include "queue.h"
 
+#include <algorithm>
+
 class DummyQueue : public MoleQueue::Queue
 {
   Q_OBJECT

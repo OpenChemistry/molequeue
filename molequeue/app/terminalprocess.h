@@ -35,8 +35,6 @@ public:
   explicit TerminalProcess(QObject *parentObject = 0);
   ~TerminalProcess();
 
-protected:
-  virtual void setChildProcessModifier();
 };
 
 } // End namespace

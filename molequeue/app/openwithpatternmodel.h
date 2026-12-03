@@ -76,8 +76,13 @@ public:
   void setRegExps(QList<QRegularExpression> *regexps);
 
 protected:
-  bool indexIsValid(const QModelIndex &ind) const;
-  QList<QRegularExpression> *m_regexps;
+  struct Pattern {
+    QRegularExpression regexp;
+    PatternType regexpType;
+    QString regexSource;
+  };
+  bool indexIsValid(const QModelIndex& ind) const;
+  QList<Pattern> m_regexps;
 };
 
 } // end namespace MoleQueue

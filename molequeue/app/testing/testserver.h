@@ -34,6 +34,8 @@
 #include <QtNetwork/QLocalServer>
 #include <QtNetwork/QLocalSocket>
 
+#include <limits>
+
 class TestServer : public QObject
 {
   Q_OBJECT
@@ -89,8 +91,8 @@ public:
     unsigned int seed = static_cast<unsigned int>(
           (threadPtr ^ procId) ^ ((msecs << 16) ^ msecs));
     qDebug() << "Seed:" << seed;
-    QRandomGenerator generator(seed);
-    int randVal = generator.generate();
+    QRandomGenerator gen(seed);
+    int randVal = gen.bounded(std::numeric_limits<int>::max());
 
     return QString("MoleQueue-testing-%1").arg(QString::number(randVal));
   }

@@ -22,22 +22,21 @@ namespace MoleQueue
 {
 
 OpenWithPatternModel::OpenWithPatternModel(QObject *parentObject) :
-  QAbstractItemModel(parentObject),
-  m_regexps(NULL)
+  QAbstractItemModel(parentObject)
 {
 }
 
 int OpenWithPatternModel::rowCount(const QModelIndex &) const
 {
-  if (!m_regexps)
+  if (m_regexps.isEmpty())
     return 0;
 
-  return m_regexps->size();
+  return m_regexps.size();
 }
 
 int OpenWithPatternModel::columnCount(const QModelIndex &) const
 {
-  if (!m_regexps)
+  if (m_regexps.isEmpty())
     return 0;
 
   return COLUMN_COUNT;
@@ -50,12 +49,15 @@ QVariant OpenWithPatternModel::data(const QModelIndex &ind, int role) const
       !indexIsValid(ind))
     return QVariant();
 
-  QRegularExpression &regexp = (*m_regexps)[ind.row()];
+  QRegularExpression regexp = m_regexps[ind.row()].regexp;
+  PatternType regexpType = m_regexps[ind.row()].regexpType;
 
   if (role == Qt::CheckStateRole) {
     if (ind.column() == CaseSensitivityCol) {
-      return regexp.caseSensitivity() == Qt::CaseSensitive ? Qt::Checked
-                                                           : Qt::Unchecked;
+      return regexp.patternOptions().testFlag(
+               QRegularExpression::CaseInsensitiveOption)
+               ? Qt::Unchecked
+               : Qt::Checked;
     }
     else {
       return QVariant();
@@ -64,48 +66,35 @@ QVariant OpenWithPatternModel::data(const QModelIndex &ind, int role) const
 
   if (role == ComboIndexRole) {
     if (ind.column() == PatternTypeCol) {
-      switch (regexp.patternSyntax()) {
-      default:
-      case QRegularExpression::Wildcard:
-      case QRegularExpression::WildcardUnix:
-      case QRegularExpression::W3CXmlSchema11:
-      case QRegularExpression::FixedString:
-        return static_cast<int>(WildCard);
-      case QRegularExpression::RegExp:
-      case QRegularExpression::RegExp2:
+      if (regexpType == RegExp)
         return static_cast<int>(RegExp);
-      }
+      else
+        return static_cast<int>(WildCard);
     }
   }
 
   switch (static_cast<ColumnType>(ind.column())) {
-  case PatternCol:
-    return regexp.pattern();
-  case PatternTypeCol:
-    switch (regexp.patternSyntax()) {
-    default:
-    case QRegularExpression::Wildcard:
-    case QRegularExpression::WildcardUnix:
-    case QRegularExpression::W3CXmlSchema11:
-    case QRegularExpression::FixedString:
-      return tr("WildCard");
-    case QRegularExpression::RegExp:
-    case QRegularExpression::RegExp2:
-      return tr("RegExp");
-    }
-  case CaseSensitivityCol:
-    if (role == Qt::DisplayRole) {
-      return regexp.caseSensitivity() == Qt::CaseSensitive
-          ? tr("Sensitive", "Case sensitive")
-          : tr("Insensitive", "Case insensitive");
-    }
-    else {
-      return regexp.caseSensitivity() == Qt::CaseSensitive;
-    }
+    case PatternCol:
+      return regexp.pattern();
+    case PatternTypeCol:
+      if (regexpType == RegExp)
+        return tr("RegExp");
+      else
+        return tr("WildCard");
+    case CaseSensitivityCol:
+      if (role == Qt::DisplayRole) {
+        return regexp.patternOptions().testFlag(
+                 QRegularExpression::CaseInsensitiveOption)
+                 ? tr("Insensitive", "Case insensitive")
+                 : tr("Sensitive", "Case sensitive");
+      } else {
+        return !regexp.patternOptions().testFlag(
+          QRegularExpression::CaseInsensitiveOption);
+      }
 
-  default:
-    // Should not happen...
-    return QVariant();
+    default:
+      // Should not happen...
+      return QVariant();
   }
 }
 
@@ -117,67 +106,70 @@ bool OpenWithPatternModel::setData(const QModelIndex &ind,
     return false;
   }
 
-  QRegularExpression &regexp = (*m_regexps)[ind.row()];
+  Pattern pattern = m_regexps[ind.row()];
 
   if (role == Qt::CheckStateRole) {
-    if (value.canConvert(QVariant::Int)) {
+    if (value.canConvert<int>()) {
       Qt::CheckState state = static_cast<Qt::CheckState>(value.toInt());
       if (ind.column() == CaseSensitivityCol) {
-        regexp.setCaseSensitivity(state == Qt::Checked ? Qt::CaseSensitive
-                                                       : Qt::CaseInsensitive);
+        if (state != Qt::Checked)
+          pattern.regexp.setPatternOptions(
+            QRegularExpression::CaseInsensitiveOption);
         emit dataChanged(ind, ind);
         return true;
       }
     }
-    if (value.canConvert(QVariant::Bool)) {
+    if (value.canConvert<bool>()) {
       if (ind.column() == CaseSensitivityCol) {
-        regexp.setCaseSensitivity(value.toBool() ? Qt::CaseSensitive
-                                                 : Qt::CaseInsensitive);
+        if (!value.toBool())
+          pattern.regexp.setPatternOptions(
+            QRegularExpression::CaseInsensitiveOption);
         emit dataChanged(ind, ind);
         return true;
       }
-    }
-    else {
+    } else {
       return false;
     }
   }
 
   switch (static_cast<ColumnType>(ind.column())) {
   case PatternCol:
-    if (value.canConvert(QVariant::String)) {
-      regexp.setPattern(value.toString());
-      emit dataChanged(ind, ind);
-      return true;
+    if (value.canConvert<QString>()) {
+      if (pattern.regexpType == WildCard)
+        pattern.regexp.setPattern(
+          QRegularExpression::wildcardToRegularExpression(value.toString()));
+      else
+        pattern.regexp.setPattern(value.toString());
     }
     else {
       return false;
     }
 
   case PatternTypeCol:
-    if (value.type() == QVariant::String) {
+    if (value.typeId() == QMetaType::QString) {
       QString str = value.toString().simplified();
       if (!str.isEmpty()) {
         QChar firstChar = str.at(0).toLower();
         if (firstChar == QChar('w')) {
-          regexp.setPatternSyntax(QRegularExpression::Wildcard);
+          pattern.regexpType = WildCard;
           emit dataChanged(ind, ind);
           return true;
         }
         else if (firstChar == QChar('r')) {
-          regexp.setPatternSyntax(QRegularExpression::RegExp);
+          pattern.regexpType = RegExp;
           emit dataChanged(ind, ind);
           return true;
         }
       }
     }
-    else if (value.canConvert(QVariant::Int)) {
+    else if (value.canConvert<int>()) {
       switch (static_cast<OpenWithPatternModel::PatternType>(value.toInt())) {
       case OpenWithPatternModel::WildCard:
-        regexp.setPatternSyntax(QRegularExpression::Wildcard);
+        pattern.regexpType = WildCard;
         emit dataChanged(ind, ind);
         return true;
       case OpenWithPatternModel::RegExp:
-        regexp.setPatternSyntax(QRegularExpression::RegExp);
+        pattern.regexpType = RegExp;
         emit dataChanged(ind, ind);
         return true;
       default:
@@ -187,9 +179,10 @@ bool OpenWithPatternModel::setData(const QModelIndex &ind,
     return false;
 
   case CaseSensitivityCol:
-    if (value.canConvert(QVariant::Bool)) {
-      regexp.setCaseSensitivity(value.toBool() ? Qt::CaseSensitive
-                                               : Qt::CaseInsensitive);
+    if (value.canConvert<bool>()) {
+      if (!value.toBool())
+        pattern.regexp.setPatternOptions(
+          QRegularExpression::CaseInsensitiveOption);
       emit dataChanged(ind, ind);
       return true;
     }
@@ -203,7 +196,7 @@ bool OpenWithPatternModel::setData(const QModelIndex &ind,
 QVariant OpenWithPatternModel::headerData(
     int section, Qt::Orientation orientation, int role) const
 {
-  if (!m_regexps || orientation != Qt::Horizontal || role != Qt::DisplayRole ||
+  if (m_regexps.isEmpty() || orientation != Qt::Horizontal || role != Qt::DisplayRole ||
       section < 0 || section >= COLUMN_COUNT)
     return QVariant();
 
@@ -223,14 +216,13 @@ QVariant OpenWithPatternModel::headerData(
 
 bool OpenWithPatternModel::insertRows(int row, int count, const QModelIndex &)
 {
-  if (!m_regexps)
-    return false;
-
   beginInsertRows(QModelIndex(), row, row + count - 1);
 
   for (int i = 0; i < count; ++i) {
-    QRegularExpression newRegExp ("*.*", Qt::CaseInsensitive, QRegularExpression::Wildcard);
-    m_regexps->insert(row, newRegExp);
+    QRegularExpression newRegExp(
+      QRegularExpression::wildcardToRegularExpression("*.*"),
+      QRegularExpression::CaseInsensitiveOption);
+    m_regexps.insert(row, Pattern{ newRegExp, WildCard });
   }
 
   endInsertRows();
@@ -240,13 +232,13 @@ bool OpenWithPatternModel::insertRows(int row, int count, const QModelIndex &)
 bool OpenWithPatternModel::removeRows(int row, int count,
                                       const QModelIndex &)
 {
-  if (!m_regexps)
+  if (m_regexps.isEmpty())
     return false;
 
   beginRemoveRows(QModelIndex(), row, row + count - 1);
 
   for (int i = 0; i < count; ++i)
-    m_regexps->removeAt(row);
+    m_regexps.removeAt(row);
 
   endRemoveRows();
   return true;
@@ -266,18 +258,29 @@ Qt::ItemFlags OpenWithPatternModel::flags(const QModelIndex &ind) const
 
 void OpenWithPatternModel::setRegExps(QList<QRegularExpression> *regexps)
 {
-  if (regexps == m_regexps)
+  if (!regexps)
+    return;
+
+  if (std::equal(m_regexps.begin(), m_regexps.end(), regexps->cbegin(),
+                 regexps->cend(),
+                 [](const Pattern p, const QRegularExpression& r) {
+                   return p.regexp == r;
+                 }))
     return;
 
   beginResetModel();
-  m_regexps = regexps;
+  m_regexps.clear();
+  for (const QRegularExpression r : *regexps) {
+    m_regexps.append(Pattern{ r, RegExp });
+  }
+  m_regexps.squeeze();
   endResetModel();
 }
 
 bool OpenWithPatternModel::indexIsValid(const QModelIndex &ind) const
 {
-  return (m_regexps && ind.isValid() &&
-          ind.row() >= 0 && ind.row() < m_regexps->size() &&
+  return (!m_regexps.isEmpty() && ind.isValid() &&
+          ind.row() >= 0 && ind.row() < m_regexps.size() &&
           ind.column() >= 0 && ind.column() < COLUMN_COUNT);
 }
 

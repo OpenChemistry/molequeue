@@ -26,6 +26,8 @@
 #include "program.h"
 #include "programconfiguredialog.h"
 
+#include <algorithm>
+
 #include <QtGui/QCloseEvent>
 #include <QtWidgets/QFileDialog>
 #include <QtGui/QKeyEvent>

@@ -230,13 +230,13 @@ bool JobTableProxyModel::filterAcceptsRow(int sourceRow,
       // terms starting with '-' should not be present
       if (term.startsWith('-')) {
         isNegated = true;
-        term = fullTerm.mid(1);
+        term = term.mid(1);
       }
 
       for (int i = 0; i < static_cast<int>(sourceModel()->columnCount()); ++i) {
         const QVariant disp = sourceModel()->data(
               sourceModel()->index(sourceRow, i), Qt::DisplayRole);
-        if (disp.canConvert(QMetaType(QMetaType::QString))) {
+        if (disp.canConvert<QString>()) {
           if (disp.toString().contains(term, Qt::CaseInsensitive)) {
             termMatch = true;
             break;

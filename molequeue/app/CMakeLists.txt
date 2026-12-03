@@ -15,7 +15,7 @@ else()
   set(MoleQueue_LIB_DIR "${INSTALL_LIBRARY_DIR}")
 endif()
 
-find_package(Python QUIET COMPONENTS Interpreter)
+find_package(Python3 QUIET COMPONENTS Interpreter)
 
 include(GenerateExportHeader)
 
@@ -197,7 +197,7 @@ endif()
 add_executable(molequeue WIN32 MACOSX_BUNDLE ${sources} ${rcc_srcs})
 target_link_libraries(molequeue molequeue_static Qt6::Core Qt6::Widgets Qt6::Network)
 if(WIN32)
-  target_link_libraries(molequeue Qt6::WinMain)
+  target_link_libraries(molequeue Qt6::EntryPointPrivate)
 endif()
 if(APPLE)
   set_target_properties(molequeue PROPERTIES

@@ -195,12 +195,7 @@ void QueueLocal::processStarted()
   if (moleQueueId == 0)
     return;
 
-  IdType queueId;
-#ifdef _WIN32
-  queueId = static_cast<IdType>(process->processId()->dwProcessId);
-#else // WIN32
-  queueId = static_cast<IdType>(process->processId());
-#endif // WIN32
+  IdType queueId = static_cast<IdType>(process->processId());
 
   // Get pointer to jobmanager to lookup job
   if (!m_server) {

@@ -174,13 +174,13 @@ QString FileBrowseWidget::searchSystemPathForFile(const QString &exec)
   if (!env.contains("PATH"))
     return result;
 
-  static QRegularExpression pathSplitter = QRegularExpression(
+  static const QChar pathSplitter =
 #ifdef Q_OS_WIN32
-        ";"
+        QLatin1Char(';');
 #else // WIN32
-        ":"
+        QLatin1Char(':');
 #endif// WIN32
-        );
+
   QStringList paths =
       env.value("PATH").split(pathSplitter, Qt::SkipEmptyParts);
 
