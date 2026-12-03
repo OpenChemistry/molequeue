@@ -327,7 +327,7 @@ void Job::replaceKeywords(QString &launchScript) const
     return;
 
   const QHash<QString, QString> &keywordHash = m_jobData->keywordsRef();
-  foreach (const QString &key, keywordHash.keys()) {
+  for (const QString &key : keywordHash.keys()) {
     QString keyword = QString("$$%1$$").arg(key);
     launchScript.replace(keyword, keywordHash.value(key));
   }

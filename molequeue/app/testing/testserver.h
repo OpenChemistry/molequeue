@@ -22,6 +22,7 @@
 #include <molequeue/servercore/message.h>
 
 #include <QtGlobal>
+#include <QRandomGenerator>
 
 #include <QtCore/QDataStream>
 #include <QtCore/QDateTime>
@@ -88,8 +89,8 @@ public:
     unsigned int seed = static_cast<unsigned int>(
           (threadPtr ^ procId) ^ ((msecs << 16) ^ msecs));
     qDebug() << "Seed:" << seed;
-    qsrand(seed);
-    int randVal = qrand();
+    QRandomGenerator generator(seed);
+    int randVal = generator.generate();
 
     return QString("MoleQueue-testing-%1").arg(QString::number(randVal));
   }

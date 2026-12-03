@@ -77,7 +77,7 @@ QJsonObject JobData::toJsonObject() const
   result.insert("inputFile", m_inputFile.toJsonObject());
   if (!m_additionalInputFiles.isEmpty()) {
     QJsonArray additionalFiles;
-    foreach (const FileSpecification &spec, m_additionalInputFiles)
+    for (const FileSpecification &spec : m_additionalInputFiles)
       additionalFiles.append(spec.toJsonObject());
     result.insert("additionalInputFiles", additionalFiles);
   }
@@ -94,7 +94,7 @@ QJsonObject JobData::toJsonObject() const
   result.insert("queueId", idTypeToJson(m_queueId));
   if (!m_keywords.isEmpty()) {
     QJsonObject keywords_;
-    foreach (const QString &key, m_keywords.keys())
+    for (const QString &key : m_keywords.keys())
       keywords_.insert(key, m_keywords.value(key));
     result.insert("keywords", keywords_);
   }
@@ -116,7 +116,7 @@ void JobData::setFromJson(const QJsonObject &state)
     m_inputFile = FileSpecification(state.value("inputFile").toObject());
   m_additionalInputFiles.clear();
   if (state.contains("additionalInputFiles")) {
-    foreach(const QJsonValue &inputFile_,
+    for (const QJsonValue &inputFile_ :
             state.value("additionalInputFiles").toArray()) {
       m_additionalInputFiles.append(FileSpecification(inputFile_.toObject()));
     }
@@ -148,7 +148,7 @@ void JobData::setFromJson(const QJsonObject &state)
   if (state.contains("keywords")) {
     m_keywords.clear();
     QJsonObject keywords_ = state.value("keywords").toObject();
-    foreach (const QString &key, keywords_.keys())
+    for (const QString &key : keywords_.keys())
       m_keywords.insert(key, keywords_.value(key).toString());
   }
 
@@ -255,7 +255,7 @@ bool JobData::save()
 
   // Overlay the current job state onto the existing json:
   QJsonObject jobObject = toJsonObject();
-  foreach (const QString &key, jobObject.keys())
+  for (const QString &key : jobObject.keys())
     root.insert(key, jobObject.value(key));
 
   // Write the data back out:

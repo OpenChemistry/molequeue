@@ -18,7 +18,7 @@
 #include "messagehandler.h"
 
 #include <QtXmlPatterns/QXmlQuery>
-#include <QtCore/QRegExp>
+#include <QtCore/QRegularExpression>
 
 namespace MoleQueue {
 namespace Uit {
@@ -98,11 +98,11 @@ void JobSubmissionInfo::setContent(const QString &content)
     return;
 
   // jobNumber is of the form <job number>.sdb, so parse out number.
-  QRegExp regex ("^(\\d+)\\..*$");
-  int index = regex.indexIn(jobNum.trimmed());
+  QRegularExpression regex("^(\\d+)\\..*$");
+  auto match = regex.match(jobNum.trimmed());
 
-  if (index != -1)
-    m_jobNumber = regex.cap(1).toLongLong();
+  if (match.hasCaptured(1))
+    m_jobNumber = match.captured(1).toLongLong();
 
   query.setQuery("/JobSubmissionInfo/stdout/string()");
   QString out;

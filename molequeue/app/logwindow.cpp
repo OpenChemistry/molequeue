@@ -176,7 +176,7 @@ void LogWindow::addLogEntry(const LogEntry &entry)
   }
   cur.insertText(" ");
   // Modify newlines to align with the hanging indent.
-  cur.insertText(entry.message().replace(QRegExp("\\n+"), "\n  "),
+  cur.insertText(entry.message().replace(QRegularExpression("\\n+"), "\n  "),
                  *m_messageFormat);
   cur.endEditBlock();
 }
@@ -238,36 +238,38 @@ void LogWindow::setupFormats()
   m_logEntryBlockFormat->setIndent(1);
   m_logEntryBlockFormat->setBottomMargin(5);
 
+  QStringList fontFamily("monospace");
+
   m_timeStampFormat->setForeground(QBrush(Qt::blue));
-  m_timeStampFormat->setFontFamily("monospace");
+  m_timeStampFormat->setFontFamilies(fontFamily);
 
   m_debugMessageFormat->setForeground(QBrush(Qt::darkGray));
-  m_debugMessageFormat->setFontFamily("monospace");
+  m_debugMessageFormat->setFontFamilies(fontFamily);
 
   m_notificationFormat->setForeground(QBrush(Qt::darkYellow));
   m_notificationFormat->setFontWeight(QFont::Bold);
-  m_notificationFormat->setFontFamily("monospace");
+  m_notificationFormat->setFontFamilies(fontFamily);
 
   m_warningFormat->setForeground(QBrush(Qt::darkRed));
   m_warningFormat->setFontWeight(QFont::Bold);
-  m_warningFormat->setFontFamily("monospace");
+  m_warningFormat->setFontFamilies(fontFamily);
 
   m_errorFormat->setForeground(QBrush(Qt::red));
   m_errorFormat->setFontWeight(QFont::Bold);
-  m_errorFormat->setFontFamily("monospace");
+  m_errorFormat->setFontFamilies(fontFamily);
 
   m_moleQueueIdFormat->setForeground(QBrush(Qt::darkCyan));
-  m_moleQueueIdFormat->setFontFamily("monospace");
+  m_moleQueueIdFormat->setFontFamilies(fontFamily);
 
   m_messageFormat->setForeground(QBrush(Qt::black));
-  m_messageFormat->setFontFamily("monospace");
+  m_messageFormat->setFontFamilies(fontFamily);
 }
 
 void LogWindow::initializeLogText()
 {
   m_log->clear();
 
-  foreach (const LogEntry &entry, Logger::log())
+  for (const LogEntry &entry : Logger::log())
     addLogEntry(entry);
 
   m_log->moveCursor(QTextCursor::Start);

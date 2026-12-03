@@ -86,7 +86,7 @@ public:
   QList<FactoryType*> factoriesOfType() const
   {
     QList<FactoryType*> result;
-    foreach (JobActionFactory *factory, m_factories) {
+    for (JobActionFactory *factory : m_factories) {
       if (FactoryType *f = qobject_cast<FactoryType*>(factory)) {
         result << f;
       }

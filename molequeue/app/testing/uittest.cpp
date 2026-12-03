@@ -70,10 +70,10 @@ void QueueUitTest::testSslSetup()
 void QueueUitTest::testJobIdRegex()
 {
   QString submissionOutput = "Job <75899> is submitted to debug queue.";
-  QRegExp parser ("^Job <(\\d+)> .*");
+  QRegularExpression parser("^Job <(\\d+)> .*");
 
-  parser.indexIn(submissionOutput);
-  QCOMPARE(parser.cap(1), QString("75899"));
+  auto match = parser.match(submissionOutput);
+  QCOMPARE(match.captured(1), QString("75899"));
 }
 
 void QueueUitTest::testHandleQueueUpdate()

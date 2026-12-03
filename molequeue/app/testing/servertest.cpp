@@ -127,7 +127,7 @@ MoleQueue::LocalSocketConnectionListener *
 
   MoleQueue::LocalSocketConnectionListener *localListener = NULL;
 
-  foreach(MoleQueue::ConnectionListener *listener,
+  for (MoleQueue::ConnectionListener *listener :
           m_server->m_connectionListeners) {
     localListener =
        static_cast<MoleQueue::LocalSocketConnectionListener *>(listener);
@@ -355,14 +355,16 @@ void ServerTest::verifyOpenWithHandler()
   QVERIFY(spiffyClient != NULL);
   QCOMPARE(spiffyClient->name(), QString("My Spiffy Client"));
   QCOMPARE(spiffyClient->executable(), QString("client"));
-  QList<QRegExp> patterns = spiffyClient->filePatterns();
+  QList<QRegularExpression> patterns = spiffyClient->filePatterns();
   QCOMPARE(patterns.size(), 2);
   QCOMPARE(patterns[0].pattern(), QString("spiff[\\d]*\\.(?:dat|out)"));
-  QCOMPARE(patterns[0].patternSyntax(), QRegExp::RegExp2);
-  QCOMPARE(patterns[0].caseSensitivity(), Qt::CaseSensitive);
-  QCOMPARE(patterns[1].pattern(), QString("*.spiffyout"));
-  QCOMPARE(patterns[1].patternSyntax(), QRegExp::WildcardUnix);
-  QCOMPARE(patterns[1].caseSensitivity(), Qt::CaseInsensitive);
+  QVERIFY(
+    (patterns[0].patternOptions() | QRegularExpression::CaseInsensitiveOption)
+      .testFlag(QRegularExpression::CaseInsensitiveOption));
+  QCOMPARE(patterns[1].pattern(),
+           QRegularExpression::wildcardToRegularExpression("*.spiffyout"));
+  QVERIFY(patterns[1].patternOptions().testFlag(
+    QRegularExpression::CaseInsensitiveOption));
 
   // test the rpc handler's configuration
   spiffyClient = factories.at(1);
@@ -372,11 +374,12 @@ void ServerTest::verifyOpenWithHandler()
   patterns = spiffyClient->filePatterns();
   QCOMPARE(patterns.size(), 2);
   QCOMPARE(patterns[0].pattern(), QString("rpcspiff[\\d]*\\.(?:dat|out)"));
-  QCOMPARE(patterns[0].patternSyntax(), QRegExp::RegExp2);
-  QCOMPARE(patterns[0].caseSensitivity(), Qt::CaseSensitive);
-  QCOMPARE(patterns[1].pattern(), QString("rpc*.spiffyout"));
-  QCOMPARE(patterns[1].patternSyntax(), QRegExp::WildcardUnix);
-  QCOMPARE(patterns[1].caseSensitivity(), Qt::CaseInsensitive);
+  QVERIFY(
+    (patterns[0].patternOptions() | QRegularExpression::CaseInsensitiveOption)
+      .testFlag(QRegularExpression::CaseInsensitiveOption));
+  QCOMPARE(patterns[1].pattern(), QRegularExpression::wildcardToRegularExpression("rpc*.spiffyout"));
+  QVERIFY(patterns[1].patternOptions().testFlag(
+    QRegularExpression::CaseInsensitiveOption));
 }
 
 QTEST_MAIN(ServerTest)

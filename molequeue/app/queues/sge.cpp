@@ -53,12 +53,12 @@ bool QueueSge::parseQueueId(const QString &submissionOutput, IdType *queueId)
 {
   // Assuming submissionOutput is:
   // your job <jobID> ('batchFileName') has been submitted
-  QRegExp parser ("^[Yy]our job (\\d+)");
+  QRegularExpression parser("^[Yy]our job (\\d+)");
 
-  int ind = parser.indexIn(submissionOutput);
-  if (ind >= 0) {
+  auto match = parser.match(submissionOutput);
+  if (match.hasCaptured(1)) {
     bool ok;
-    *queueId = static_cast<IdType>(parser.cap(1).toInt(&ok));
+    *queueId = static_cast<IdType>(match.captured(1).toInt(&ok));
     return ok;
   }
   return false;
@@ -88,20 +88,20 @@ bool QueueSge::parseQueueLine(const QString &queueListOutput,
   //  236      5       word         elaine    qw      07/13/96
   //                                                  20:32:07
   //  235      0       andrun       penny     qw      07/13/96 20:31:43
-  QRegExp parser ("^\\s*(\\d+)" // job-ID
-                  "\\s+\\S+"    // prior
-                  "\\s+\\S+"    // name
-                  "\\s+\\S+"    // user
-                  "\\s+(\\w+)"); // state
+  QRegularExpression parser("^\\s*(\\d+)"  // job-ID
+                            "\\s+\\S+"     // prior
+                            "\\s+\\S+"     // name
+                            "\\s+\\S+"     // user
+                            "\\s+(\\w+)"); // state
 
   QString stateStr;
-  int ind = parser.indexIn(queueListOutput);
-  if (ind >= 0) {
+  auto match = parser.match(queueListOutput);
+  if (match.hasCaptured(1) && match.hasCaptured(2)) {
     bool ok;
-    *queueId = static_cast<IdType>(parser.cap(1).toInt(&ok));
+    *queueId = static_cast<IdType>(match.captured(1).toInt(&ok));
     if (!ok)
       return false;
-    stateStr = parser.cap(2).toLower();
+    stateStr = match.captured(2).toLower();
 
     if (stateStr == "r" ||
         stateStr == "d" || // mark deleted/errored jobs as running for now

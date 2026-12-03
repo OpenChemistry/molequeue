@@ -60,13 +60,13 @@ void DirectoryDelete::processDirectoryListing()
   m_processedDirs.push(info.currentDirectory());
 
   // Process files
-  foreach(const FileInfo& file, info.files()) {
+  for (const FileInfo& file : info.files()) {
     // enqueue file include full path ...
     m_files.append(info.currentDirectory() + "/" + file.name());
   }
 
   // Process directories
-  foreach(const FileInfo& dir, info.directories()) {
+  for (const FileInfo& dir : info.directories()) {
     // enqueue directory include full path ...
     if (dir.name() != "." && dir.name() != "..")
       m_dirsToProcess.push(info.currentDirectory() + "/" + dir.name());

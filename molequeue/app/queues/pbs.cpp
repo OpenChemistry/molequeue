@@ -58,12 +58,12 @@ bool QueuePbs::parseQueueId(const QString &submissionOutput, IdType *queueId)
 {
   // Assuming submissionOutput is:
   // <jobid>.<hostname>
-  QRegExp parser ("^(\\d+)");
+  QRegularExpression parser("^(\\d+)");
 
-  int ind = parser.indexIn(submissionOutput);
-  if (ind >= 0) {
+  auto match = parser.match(submissionOutput);
+  if (match.hasCaptured(1)) {
     bool ok;
-    *queueId = static_cast<IdType>(parser.cap(1).toInt(&ok));
+    *queueId = static_cast<IdType>(match.captured(1).toInt(&ok));
     return ok;
   }
   return false;
@@ -76,20 +76,20 @@ bool QueuePbs::parseQueueLine(const QString &queueListOutput,
   // Job id           Name             User             Time Use S Queue
   // ---------------- ---------------- ---------------- -------- - -----
   //  4807             scatter          user01           12:56:34 R batch
-  QRegExp parser ("^\\s*(\\d+)\\S*" // job-ID
-                  "\\s+\\S+"    // name
-                  "\\s+\\S+"    // user
-                  "\\s+\\S+"    // time
-                  "\\s+(\\w+)"); // state
+  QRegularExpression parser("^\\s*(\\d+)\\S*" // job-ID
+                            "\\s+\\S+"        // name
+                            "\\s+\\S+"        // user
+                            "\\s+\\S+"        // time
+                            "\\s+(\\w+)");    // state
 
   QString stateStr;
-  int ind = parser.indexIn(queueListOutput);
-  if (ind >= 0) {
+  auto match = parser.match(queueListOutput);
+  if (match.hasCaptured(1) && match.hasCaptured(2)) {
     bool ok;
-    *queueId = static_cast<IdType>(parser.cap(1).toInt(&ok));
+    *queueId = static_cast<IdType>(match.captured(1).toInt(&ok));
     if (!ok)
       return false;
-    stateStr = parser.cap(2).toLower();
+    stateStr = match.captured(2).toLower();
 
     if (stateStr == "r" ||
         stateStr == "e" ||

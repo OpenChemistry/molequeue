@@ -26,7 +26,7 @@
 #include <QtWidgets/QCompleter>
 #include <QtWidgets/QDataWidgetMapper>
 #include <QtWidgets/QFileDialog>
-#include <QtWidgets/QFileSystemModel>
+#include <QtGui/QFileSystemModel>
 #include <QtWidgets/QHeaderView>
 #include <QtCore/QItemSelectionModel>
 #include <QtGui/QKeyEvent>
@@ -158,7 +158,7 @@ void OpenWithManagerDialog::loadFactories()
   reset();
   ActionFactoryManager *manager = ActionFactoryManager::instance();
   m_origFactories = manager->factoriesOfType<OpenWithActionFactory>();
-  foreach (OpenWithActionFactory *factory, m_origFactories)
+  for (OpenWithActionFactory *factory : m_origFactories)
     m_factories << *factory;
   m_factoryModel->setFactories(&m_factories);
 }
@@ -178,7 +178,7 @@ bool OpenWithManagerDialog::apply()
 {
   // Check that all factories are using valid executables:
   int index = -1;
-  foreach (const OpenWithActionFactory &factory, m_factories) {
+  for (const OpenWithActionFactory &factory : m_factories) {
     ++index;
 
     // Skip non-executable handlers
@@ -226,9 +226,9 @@ bool OpenWithManagerDialog::apply()
   // Delete the original factories from the manager and replace them with our
   // new ones
   ActionFactoryManager *manager = ActionFactoryManager::instance();
-  foreach (OpenWithActionFactory *factory, m_origFactories)
+  for (OpenWithActionFactory *factory : m_origFactories)
     manager->removeFactory(factory);
-  foreach (OpenWithActionFactory factory, m_factories)
+  for (OpenWithActionFactory factory : m_factories)
     manager->addFactory(new OpenWithActionFactory(factory));
 
   loadFactories();
@@ -577,8 +577,8 @@ void OpenWithManagerDialog::checkTestText()
   }
 
   const QString testText = ui->editTest->text();
-  foreach (const QRegExp &regexp, factory->filePatterns()) {
-    if (regexp.indexIn(testText) >= 0) {
+  for (const QRegularExpression& regexp : factory->filePatterns()) {
+    if (regexp.match(testText).hasMatch()) {
       testTextMatch();
       return;
     }
@@ -608,7 +608,7 @@ QString OpenWithManagerDialog::searchSystemPathForFile(const QString &exec)
   if (!env.contains("PATH"))
     return result;
 
-  static QRegExp pathSplitter = QRegExp(
+  static QRegularExpression pathSplitter = QRegularExpression(
 #ifdef Q_OS_WIN32
         ";"
 #else // WIN32
@@ -616,9 +616,9 @@ QString OpenWithManagerDialog::searchSystemPathForFile(const QString &exec)
 #endif// WIN32
         );
   QStringList paths =
-      env.value("PATH").split(pathSplitter, QString::SkipEmptyParts);
+      env.value("PATH").split(pathSplitter, Qt::SkipEmptyParts);
 
-  foreach (const QString &path, paths) {
+  for (const QString &path : paths) {
     QFileInfo info(QUrl::fromLocalFile(path + "/" + exec).toLocalFile());
     if (!info.exists()
         || !info.isFile()) {
@@ -655,7 +655,7 @@ OpenWithActionFactory *OpenWithManagerDialog::selectedFactory()
   return &m_factories[index];
 }
 
-QRegExp *OpenWithManagerDialog::selectedRegExp()
+QRegularExpression *OpenWithManagerDialog::selectedRegExp()
 {
   QModelIndexList sel = selectedPatternIndices();
   // Should hold a single row:

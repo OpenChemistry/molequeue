@@ -213,8 +213,10 @@ void QueueRemoteTest::testSubmissionPipeline()
   // Verify the local path manually with a regex, since the absolute path is
   // platform dependent
   QStringList dummyArgs = ssh->getDummyArgs();
-  QVERIFY(QRegExp("^.+MoleQueue-dummyServer/+jobs/+4$").exactMatch(
-            dummyArgs.at(6)));
+  QVERIFY(QRegularExpression(QRegularExpression::anchoredPattern(
+                               "^.+MoleQueue-dummyServer/+jobs/+4$"))
+            .match(dummyArgs.at(6))
+            .hasMatch());
   dummyArgs.removeAt(6);
   QCOMPARE(dummyArgs, QStringList()
            << "-q"
@@ -268,8 +270,10 @@ void QueueRemoteTest::testSubmissionPipeline()
   // Verify the local path manually with a regex, since the absolute path is
   // platform dependent
   dummyArgs = ssh->getDummyArgs();
-  QVERIFY(QRegExp("^.+MoleQueue-dummyServer/+jobs/+4$").exactMatch(
-            dummyArgs.at(6)));
+  QVERIFY(QRegularExpression(QRegularExpression::anchoredPattern(
+                               "^.+MoleQueue-dummyServer/+jobs/+4$"))
+            .match(dummyArgs.at(6))
+            .hasMatch());
   dummyArgs.removeAt(6);
   QCOMPARE(dummyArgs, QStringList()
            << "-q"
@@ -341,8 +345,10 @@ void QueueRemoteTest::testFinalizePipeline()
   // Verify the local path manually with a regex, since the absolute path is
   // platform dependent
   QStringList dummyArgs = ssh->getDummyArgs();
-  QVERIFY(QRegExp("^.+MoleQueue-dummyServer/+jobs/+4/+\\.\\.$").exactMatch(
-            dummyArgs.at(7)));
+  QVERIFY(QRegularExpression(QRegularExpression::anchoredPattern(
+                               "^.+MoleQueue-dummyServer/+jobs/+4/+\\.\\.$"))
+            .match(dummyArgs.at(7))
+            .hasMatch());
   dummyArgs.removeAt(7);
   QCOMPARE(dummyArgs, QStringList()
            << "-q"
@@ -495,7 +501,7 @@ void QueueRemoteTest::testQueueUpdate()
   // handleQueueUpdate //
   ///////////////////////
 
-  foreach (const Job &job, jobs) {
+  for (const Job &job : jobs) {
     QCOMPARE(job.jobState(),
              static_cast<JobState>(job.queueId()));
   }

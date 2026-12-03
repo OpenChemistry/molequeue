@@ -21,7 +21,7 @@
 #include "../queuemanager.h"
 #include "../server.h"
 
-#include <QtWidgets/QAction>
+#include <QtGui/QAction>
 #include <QtWidgets/QMessageBox>
 
 Q_DECLARE_METATYPE(QList<MoleQueue::Job>)
@@ -113,7 +113,7 @@ void KillJobActionFactory::actionTriggered()
   if (confirm != QMessageBox::Yes)
     return;
 
-  foreach (const Job &job, jobs) {
+  for (const Job &job : jobs) {
     Queue *queue = m_server->queueManager()->lookupQueue(job.queue());
     if (queue)
       queue->killJob(job);

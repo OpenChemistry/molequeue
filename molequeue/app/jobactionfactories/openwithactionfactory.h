@@ -34,7 +34,7 @@ namespace MoleQueue
  * process a file by calling an external executable or sending RPC requests.
  *
  * The OpenWithActionFactory allows arbitrary actions to be performed on files
- * in a job's directory. A list of QRegExp objects is used to filter filenames
+ * in a job's directory. A list of QRegularExpression objects is used to filter filenames
  * so that the factory only produces actions for files that match one of the
  * filePatterns().
  *
@@ -179,14 +179,14 @@ executable /absolute/path/to/selected/fileName
   QString rpcMethod() const;
 
   /**
-   * A list of QRegExp objects that match files supported by the file handler.
-   * An action will be produce for each file that matches any of these QRegExps.
+   * A list of QRegularExpression objects that match files supported by the file handler.
+   * An action will be produce for each file that matches any of these QRegularExpressions.
    * @{
    */
-  QList<QRegExp> filePatterns() const;
-  QList<QRegExp>& filePatternsRef();
-  const QList<QRegExp>& filePatternsRef() const;
-  void setFilePatterns(const QList<QRegExp> &patterns);
+  QList<QRegularExpression> filePatterns() const;
+  QList<QRegularExpression>& filePatternsRef();
+  const QList<QRegularExpression>& filePatternsRef() const;
+  void setFilePatterns(const QList<QRegularExpression> &patterns);
   /** @} */
 
   class HandlerStrategy;
@@ -201,7 +201,7 @@ private:
   QString m_menuText;
   HandlerType m_handlerType;
   HandlerStrategy *m_handler;
-  QList<QRegExp> m_filePatterns;
+  QList<QRegularExpression> m_filePatterns;
   mutable QMap<QString, QString> m_fileNames; // GUI name: absolute file path
 };
 

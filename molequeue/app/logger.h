@@ -21,8 +21,6 @@
 
 #include "logentry.h"
 
-#include <QtCore/QLinkedList>
-
 class QFile;
 
 namespace MoleQueue
@@ -192,7 +190,7 @@ public slots:
   }
 
   /// @return A list of all log entries.
-  static QLinkedList<LogEntry> log() { return Logger::getInstance()->m_log; }
+  static std::list<LogEntry> log() { return Logger::getInstance()->m_log; }
 
   /// @param max The maximum number of entries the Logger will track.
   /// Default: 1000
@@ -245,7 +243,7 @@ private:
   bool m_silenceNewErrors;
 
   QFile *m_logFile;
-  QLinkedList<LogEntry> m_log;
+  std::list<LogEntry> m_log;
 };
 
 } // namespace MoleQueue

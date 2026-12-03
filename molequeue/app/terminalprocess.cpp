@@ -31,7 +31,7 @@ TerminalProcess::~TerminalProcess()
 {
 }
 
-void TerminalProcess::setupChildProcess()
+void TerminalProcess::setChildProcessModifier()
 {
 #ifdef Q_OS_UNIX
   // Become the session leader on Unix (no-op on Windows). This makes things

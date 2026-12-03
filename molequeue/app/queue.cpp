@@ -210,14 +210,14 @@ bool Queue::writeJsonSettings(QJsonObject &root, bool exportOnly,
 
   if (!exportOnly) {
     QJsonObject jobIdMap;
-    foreach (IdType key, m_jobs.keys())
+    for (IdType key : m_jobs.keys())
       jobIdMap.insert(idTypeToString(key), idTypeToJson(m_jobs[key]));
     root.insert("jobIdMap", jobIdMap);
   }
 
   if (includePrograms) {
     QJsonObject programsObject;
-    foreach (const Program *prog, programs()) {
+    for (const Program *prog : programs()) {
       QJsonObject programObject;
       if (prog->writeJsonSettings(programObject, exportOnly)) {
         programsObject.insert(prog->name(), programObject);
@@ -263,7 +263,7 @@ bool Queue::readJsonSettings(const QJsonObject &root, bool importOnly,
 
     QJsonObject jobIdObject = root.value("jobIdMap").toObject();
 
-    foreach (const QString &key, jobIdObject.keys()) {
+    for (const QString &key : jobIdObject.keys()) {
       IdType jobId = toIdType(key);
       IdType moleQueueId = toIdType(jobIdObject.value(key));
       jobIdMap.insert(jobId, moleQueueId);
@@ -280,7 +280,7 @@ bool Queue::readJsonSettings(const QJsonObject &root, bool importOnly,
 
     QJsonObject programObject = root.value("programs").toObject();
 
-    foreach (const QString &progName, programObject.keys()) {
+    for (const QString &progName : programObject.keys()) {
       if (!programObject.value(progName).isObject()) {
         Logger::logError(tr("Error loading configuration for program %1 in "
                             "queue %2.").arg(progName).arg(name()));
@@ -381,11 +381,13 @@ void Queue::replaceKeywords(QString &launchScript, const Job &job,
   }
 
   // Remove any unreplaced keywords
-  QRegExp expr("[^\\$]?(\\${2,3}[^\\$\\s]+\\${2,3})[^\\$]?");
-  while (expr.indexIn(launchScript) != -1) {
+  QRegularExpression expr("[^\\$]?(\\${2,3}[^\\$\\s]+\\${2,3})[^\\$]?");
+  QRegularExpressionMatch match;
+  while ((match = expr.match(launchScript)).hasCaptured(1)) {
     Logger::logWarning(tr("Unhandled keyword in launch script: %1. Removing.")
-                       .arg(expr.cap(1)), job.moleQueueId());
-    launchScript.remove(expr.cap(1));
+                         .arg(match.captured(1)),
+                       job.moleQueueId());
+    launchScript.remove(match.captured(1));
   }
 
   // Add newline at end if not present
@@ -439,7 +441,7 @@ bool Queue::writeInputFiles(const Job &job)
 
   // Write additional input files
   QList<FileSpecification> additionalInputFiles = job.additionalInputFiles();
-  foreach (const FileSpecification &filespec, additionalInputFiles) {
+  for (const FileSpecification &filespec : additionalInputFiles) {
     if (!filespec.isValid()) {
       Logger::logError(tr("Writing additional input files...invalid FileSpec:\n"
                           "%1").arg(QString(filespec.toJson())),

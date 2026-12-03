@@ -78,7 +78,7 @@ void AuthenticateResponseTest::testXpathExpressions()
   QStringList ids;
   query.setQuery("/AuthenticateResponse/prompts/Prompt/id/string()");
   int index = 0;
-  foreach (const QString &id, ids) {
+  for (const QString &id : ids) {
 
     QCOMPARE(id, expectedIds[index]);
 

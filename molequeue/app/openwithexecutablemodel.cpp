@@ -18,6 +18,9 @@
 
 #include "jobactionfactories/openwithactionfactory.h"
 
+#include <QRegularExpression>
+#include <QString>
+
 namespace {
 enum Column {
   FactoryName = 0,
@@ -134,8 +137,9 @@ bool OpenWithExecutableModel::insertRows(int row, int count,
     newFactory.setName(tr("New%1").arg(count == 1 ? QString("")
                                                   : QString::number(i+1)));
     // Add a default regex that matches everything
-    newFactory.filePatternsRef() << QRegExp("*", Qt::CaseInsensitive,
-                                            QRegExp::Wildcard);
+    newFactory.filePatternsRef() << QRegularExpression(
+      QRegularExpression::wildcardToRegularExpression("*"),
+      QRegularExpression::CaseInsensitiveOption);
     m_factories->insert(row, newFactory);
   }
   endInsertRows();

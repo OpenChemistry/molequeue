@@ -22,6 +22,8 @@
 #include "dummyqueuemanager.h"
 #include "server.h"
 
+#include <QRandomGenerator>
+
 #include <QtWidgets/QApplication>
 
 #include <QtCore/QDateTime>
@@ -47,8 +49,9 @@ public:
           QDateTime::currentDateTime().toMSecsSinceEpoch());
     unsigned int seed = static_cast<unsigned int>(
           (threadPtr ^ procId) ^ ((msecs << 16) ^ msecs));
-    qsrand(seed);
-    int randVal = qrand();
+    qDebug() << "Seed:" << seed;
+    QRandomGenerator generator(seed);
+    int randVal = generator.generate();
 
     return QString("MoleQueue-testing-%1").arg(QString::number(randVal));
   }

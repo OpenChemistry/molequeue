@@ -53,7 +53,7 @@ void UserHostAssocList::setContent(const QString &content)
 
   QList<UserHostAssoc> assocs;
 
-  foreach (const QString &id, hostIDs) {
+  for (const QString &id : hostIDs) {
     UserHostAssoc userHostAssoc;
     userHostAssoc.setHostId(id.toULongLong());
     query.bindVariable("id", QVariant(id));

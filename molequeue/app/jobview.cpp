@@ -45,11 +45,11 @@ JobView::~JobView()
 void JobView::contextMenuEvent(QContextMenuEvent *e)
 {
   // list of action factories. Map to sort by usefulness
-  QMap<unsigned int, JobActionFactory*> factoryMap;
+  QMultiMap<unsigned int, JobActionFactory*> factoryMap;
   ActionFactoryManager *manager = ActionFactoryManager::instance();
-  foreach (JobActionFactory *factory,
+  for (JobActionFactory *factory :
            manager->factories(JobActionFactory::ContextItem)) {
-    factoryMap.insertMulti(factory->usefulness(), factory);
+    factoryMap.insert(factory->usefulness(), factory);
   }
 
   // Get job under cursor
@@ -65,12 +65,12 @@ void JobView::contextMenuEvent(QContextMenuEvent *e)
   // Factories sorted by usefulness:
   QList<JobActionFactory*> factories = factoryMap.values();
 
-  foreach (JobActionFactory *factory, factories) {
+  for (JobActionFactory *factory : factories) {
     factory->clearJobs();
     // Add all selected jobs if the factory is multijob. Otherwise just the one
     // under the cursor.
     if (factory->isMultiJob()) {
-      foreach (const Job &job, jobs)
+      for (const Job &job : jobs)
         factory->addJobIfValid(job);
     }
     else {
@@ -85,7 +85,7 @@ void JobView::contextMenuEvent(QContextMenuEvent *e)
       QMenu *actionMenu = menu;
       if (factory->useMenu())
         actionMenu = menu->addMenu(factory->menuText());
-      foreach (QAction *action, someActions) {
+      for (QAction *action : someActions) {
         actionMenu->addAction(action);
         action->setParent(actionMenu);
       }
@@ -112,7 +112,7 @@ QList<Job> JobView::selectedJobs()
 
   QModelIndexList proxySelection = selectionModel()->selectedRows();
 
-  foreach (const QModelIndex &ind, proxySelection) {
+  for (const QModelIndex &ind : proxySelection) {
     Job job = sourceModel->data(proxyModel->mapToSource(ind),
                                 JobItemModel::FetchJobRole).value<Job>();
 

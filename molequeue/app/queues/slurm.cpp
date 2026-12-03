@@ -55,7 +55,7 @@ QString QueueSlurm::generateQueueRequestCommand()
 {
   QList<IdType> queueIds(m_jobs.keys());
   QStringList queueIdStringList;
-  foreach (IdType id, queueIds) {
+  for (IdType id : queueIds) {
     if (id != InvalidId)
       queueIdStringList << QString::number(id);
   }
@@ -68,12 +68,12 @@ bool QueueSlurm::parseQueueId(const QString &submissionOutput, IdType *queueId)
 {
   // Assuming submissionOutput is:
   // Submitted batch job <jobid>
-  QRegExp parser("^Submitted batch job (\\d+)");
+  QRegularExpression parser("^Submitted batch job (\\d+)");
 
-  int ind = parser.indexIn(submissionOutput);
-  if (ind >= 0) {
+  auto match = parser.match(submissionOutput);
+  if (match.hasCaptured(1)) {
     bool ok;
-    *queueId = static_cast<IdType>(parser.cap(1).toInt(&ok));
+    *queueId = static_cast<IdType>(match.captured(1).toInt(&ok));
     return ok;
   }
   return false;
@@ -88,20 +88,20 @@ bool QueueSlurm::parseQueueLine(const QString &queueListOutput,
   // Expecting qstat output is:
   // JOBID PARTITION     NAME     USER  ST       TIME  NODES NODELIST(REASON)
   // 4832 general-c      hello_te cdc   R       0:14      2 f16n[10-11]
-  QRegExp parser("^\\s*(\\d+)"  // job-ID
-                 "\\s+\\S+"     // partition
-                 "\\s+\\S+"     // name
-                 "\\s+\\S+"     // user
-                 "\\s+(\\w+)"); // state
+  QRegularExpression parser("^\\s*(\\d+)"  // job-ID
+                            "\\s+\\S+"     // partition
+                            "\\s+\\S+"     // name
+                            "\\s+\\S+"     // user
+                            "\\s+(\\w+)"); // state
 
-  int ind = parser.indexIn(queueListOutput);
-  if (ind >= 0) {
+  auto match = parser.match(queueListOutput);
+  if (match.hasCaptured(1) && match.hasCaptured(2)) {
     bool ok;
-    *queueId = static_cast<IdType>(parser.cap(1).toInt(&ok));
+    *queueId = static_cast<IdType>(match.captured(1).toInt(&ok));
     if (!ok)
       return false;
 
-    QString stateStr(parser.cap(2).toLower());
+    QString stateStr(match.captured(2).toLower());
 
     // JOB STATE CODES
     //

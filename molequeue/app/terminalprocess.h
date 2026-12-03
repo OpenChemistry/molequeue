@@ -36,7 +36,7 @@ public:
   ~TerminalProcess();
 
 protected:
-  virtual void setupChildProcess();
+  virtual void setChildProcessModifier();
 };
 
 } // End namespace

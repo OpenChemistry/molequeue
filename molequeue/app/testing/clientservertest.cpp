@@ -211,7 +211,7 @@ void ClientServerTest::init()
 
 void ClientServerTest::cleanup()
 {
-  foreach (QProcess *proc, m_clientProcesses) {
+  for (QProcess *proc : m_clientProcesses) {
     if (proc->state() != QProcess::NotRunning)
       proc->kill();
   }
@@ -284,7 +284,7 @@ void ClientServerTest::submit200FromManyClientsPy()
            << clientArguments.join(" ");
 
   int clientId = 0;
-  foreach (QProcess *cliProc, m_clientProcesses) {
+  for (QProcess *cliProc : m_clientProcesses) {
     cliProc->start(clientCommand,
                    QStringList(clientArguments)
                    << "-c" << QString::number(++clientId));
@@ -292,7 +292,7 @@ void ClientServerTest::submit200FromManyClientsPy()
 
   // Wait 5 seconds for each client to start
   clientId = 0;
-  foreach (QProcess *cliProc, m_clientProcesses) {
+  for (QProcess *cliProc : m_clientProcesses) {
     ++clientId;
     QVERIFY2(cliProc->waitForStarted(5*1000),
              (QByteArray("Client ") + QByteArray::number(clientId) +
@@ -301,7 +301,7 @@ void ClientServerTest::submit200FromManyClientsPy()
 
   // Wait two minutes for all clients to finish
   clientId = 0;
-  foreach (QProcess *cliProc, m_clientProcesses) {
+  for (QProcess *cliProc : m_clientProcesses) {
     ++clientId;
     QVERIFY2(cliProc->waitForFinished(2*60*1000),
              (QByteArray("Client ") + QByteArray::number(clientId) +

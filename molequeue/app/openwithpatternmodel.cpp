@@ -16,7 +16,7 @@
 
 #include "openwithpatternmodel.h"
 
-#include <QtCore/QRegExp>
+#include <QtCore/QRegularExpression>
 
 namespace MoleQueue
 {
@@ -50,7 +50,7 @@ QVariant OpenWithPatternModel::data(const QModelIndex &ind, int role) const
       !indexIsValid(ind))
     return QVariant();
 
-  QRegExp &regexp = (*m_regexps)[ind.row()];
+  QRegularExpression &regexp = (*m_regexps)[ind.row()];
 
   if (role == Qt::CheckStateRole) {
     if (ind.column() == CaseSensitivityCol) {
@@ -66,13 +66,13 @@ QVariant OpenWithPatternModel::data(const QModelIndex &ind, int role) const
     if (ind.column() == PatternTypeCol) {
       switch (regexp.patternSyntax()) {
       default:
-      case QRegExp::Wildcard:
-      case QRegExp::WildcardUnix:
-      case QRegExp::W3CXmlSchema11:
-      case QRegExp::FixedString:
+      case QRegularExpression::Wildcard:
+      case QRegularExpression::WildcardUnix:
+      case QRegularExpression::W3CXmlSchema11:
+      case QRegularExpression::FixedString:
         return static_cast<int>(WildCard);
-      case QRegExp::RegExp:
-      case QRegExp::RegExp2:
+      case QRegularExpression::RegExp:
+      case QRegularExpression::RegExp2:
         return static_cast<int>(RegExp);
       }
     }
@@ -84,13 +84,13 @@ QVariant OpenWithPatternModel::data(const QModelIndex &ind, int role) const
   case PatternTypeCol:
     switch (regexp.patternSyntax()) {
     default:
-    case QRegExp::Wildcard:
-    case QRegExp::WildcardUnix:
-    case QRegExp::W3CXmlSchema11:
-    case QRegExp::FixedString:
+    case QRegularExpression::Wildcard:
+    case QRegularExpression::WildcardUnix:
+    case QRegularExpression::W3CXmlSchema11:
+    case QRegularExpression::FixedString:
       return tr("WildCard");
-    case QRegExp::RegExp:
-    case QRegExp::RegExp2:
+    case QRegularExpression::RegExp:
+    case QRegularExpression::RegExp2:
       return tr("RegExp");
     }
   case CaseSensitivityCol:
@@ -117,7 +117,7 @@ bool OpenWithPatternModel::setData(const QModelIndex &ind,
     return false;
   }
 
-  QRegExp &regexp = (*m_regexps)[ind.row()];
+  QRegularExpression &regexp = (*m_regexps)[ind.row()];
 
   if (role == Qt::CheckStateRole) {
     if (value.canConvert(QVariant::Int)) {
@@ -159,12 +159,12 @@ bool OpenWithPatternModel::setData(const QModelIndex &ind,
       if (!str.isEmpty()) {
         QChar firstChar = str.at(0).toLower();
         if (firstChar == QChar('w')) {
-          regexp.setPatternSyntax(QRegExp::Wildcard);
+          regexp.setPatternSyntax(QRegularExpression::Wildcard);
           emit dataChanged(ind, ind);
           return true;
         }
         else if (firstChar == QChar('r')) {
-          regexp.setPatternSyntax(QRegExp::RegExp);
+          regexp.setPatternSyntax(QRegularExpression::RegExp);
           emit dataChanged(ind, ind);
           return true;
         }
@@ -173,11 +173,11 @@ bool OpenWithPatternModel::setData(const QModelIndex &ind,
     else if (value.canConvert(QVariant::Int)) {
       switch (static_cast<OpenWithPatternModel::PatternType>(value.toInt())) {
       case OpenWithPatternModel::WildCard:
-        regexp.setPatternSyntax(QRegExp::Wildcard);
+        regexp.setPatternSyntax(QRegularExpression::Wildcard);
         emit dataChanged(ind, ind);
         return true;
       case OpenWithPatternModel::RegExp:
-        regexp.setPatternSyntax(QRegExp::RegExp);
+        regexp.setPatternSyntax(QRegularExpression::RegExp);
         emit dataChanged(ind, ind);
         return true;
       default:
@@ -229,7 +229,7 @@ bool OpenWithPatternModel::insertRows(int row, int count, const QModelIndex &)
   beginInsertRows(QModelIndex(), row, row + count - 1);
 
   for (int i = 0; i < count; ++i) {
-    QRegExp newRegExp ("*.*", Qt::CaseInsensitive, QRegExp::Wildcard);
+    QRegularExpression newRegExp ("*.*", Qt::CaseInsensitive, QRegularExpression::Wildcard);
     m_regexps->insert(row, newRegExp);
   }
 
@@ -264,7 +264,7 @@ Qt::ItemFlags OpenWithPatternModel::flags(const QModelIndex &ind) const
   return result;
 }
 
-void OpenWithPatternModel::setRegExps(QList<QRegExp> *regexps)
+void OpenWithPatternModel::setRegExps(QList<QRegularExpression> *regexps)
 {
   if (regexps == m_regexps)
     return;

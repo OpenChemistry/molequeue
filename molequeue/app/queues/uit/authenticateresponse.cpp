@@ -135,7 +135,7 @@ void AuthenticateResponse::setContent(const QString &xml)
       return;
 
 
-    foreach (const QString &id, ids) {
+    for (const QString &id : ids) {
       query.bindVariable("id", QVariant(id));
       query.setQuery(QString("/AuthenticateResponse/prompts/Prompt[id=$id]/" \
                              "prompt/string()"));

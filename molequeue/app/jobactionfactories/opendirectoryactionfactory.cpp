@@ -18,7 +18,7 @@
 
 #include "../job.h"
 
-#include <QtWidgets/QAction>
+#include <QtGui/QAction>
 #include <QtGui/QDesktopServices>
 
 #include <QtCore/QUrl>
@@ -85,7 +85,7 @@ void OpenDirectoryActionFactory::actionTriggered()
   if (!jobs.size())
     return;
 
-  foreach (const Job &job, jobs) {
+  for (const Job &job : jobs) {
     if (job.isValid())
       QDesktopServices::openUrl(QUrl::fromLocalFile(job.outputDirectory()));
   }

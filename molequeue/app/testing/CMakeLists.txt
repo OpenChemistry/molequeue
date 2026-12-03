@@ -31,7 +31,7 @@ set(testutils_SRCS
 
 add_library(testutils STATIC ${testutils_SRCS})
 set_target_properties(testutils PROPERTIES AUTOMOC TRUE)
-target_link_libraries(testutils molequeue_static Qt5::Test)
+target_link_libraries(testutils molequeue_static Qt6::Test)
 
 set(MyTests
   filespecification
@@ -72,7 +72,7 @@ endif()
 foreach(test ${MyTests})
   add_executable(${test}test MACOSX_BUNDLE ${test}test.cpp)
   set_target_properties(${test}test PROPERTIES AUTOMOC TRUE)
-  target_link_libraries(${test}test testutils Qt5::Test)
+  target_link_libraries(${test}test testutils Qt6::Test)
   add_test(NAME molequeue-${test} COMMAND ${test}test)
 endforeach()
 
