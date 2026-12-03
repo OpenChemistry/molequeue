@@ -226,7 +226,7 @@ bool JobTableProxyModel::filterAcceptsRow(int sourceRow,
       bool termMatch = false;
       bool isNegated = false;
 
-      QStringView term(&fullTerm);
+      QStringView term(fullTerm);
       // terms starting with '-' should not be present
       if (term.startsWith('-')) {
         isNegated = true;
